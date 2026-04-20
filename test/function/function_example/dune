@@ -1,0 +1,36 @@
+(include dune.inc)
+
+(rule
+ (targets
+  constants_description.ml
+  dune.inc
+  function_description_lwt_jobs_ignore_errno.ml
+  function_description_lwt_jobs_return_errno.ml
+  function_description_lwt_preemptive_ignore_errno.ml
+  function_description_lwt_preemptive_return_errno.ml
+  function_description_sequential_ignore_errno.ml
+  function_description_sequential_return_errno.ml
+  models.json
+  preamble.h
+  function_example.ml
+  function_example.mli
+  stubs.c
+  stubs.ml
+  type_description.ml)
+ (mode promote)
+ (deps
+  (file "function_example.sexp")
+  (file "../lib/function_example.h")
+  (alias_rec "%{project_root}/templates"))
+ (action
+  (run
+   "%{bin:bindomando}"
+   "-d"
+   "workspace_root=%{workspace_root}"
+   "-d"
+   "context_name=%{context_name}"
+   "-p"
+   "%{workspace_root}/templates"
+   "function_example.sexp"
+   "-o"
+   ".")))

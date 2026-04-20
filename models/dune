@@ -1,0 +1,9 @@
+(library
+ (name models)
+ (package bindomando)
+ (libraries logs treesitter)
+ (flags (:standard))
+ (library_flags
+  (:standard -linkall))
+ (preprocess
+  (pps ppx_deriving.show)))

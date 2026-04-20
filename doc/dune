@@ -1,0 +1,7 @@
+(documentation
+ (package bindomando))
+
+(install
+ (package bindomando)
+ (section doc)
+ (files odoc-config.sexp))

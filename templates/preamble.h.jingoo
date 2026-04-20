@@ -1,0 +1,44 @@
+{{config.input}}
+
+{%- for ext in config.extensions -%}
+  {%- switch ext -%}
+  {%- case "posix-time2" %}
+#include <sys/time.h>
+  {%- endswitch -%}
+{%- endfor %}
+
+{%- for name, model in types -%}
+  {%- if not model.skip -%}
+  {%- switch model.MODEL_TYPE -%}
+  {%- case "Struct" -%}
+    {%- if model.tag == null && model.typedef == null%}
+    struct {{model.name}} {{model.text}};
+    {%- endif -%}
+  {%- case "Union" -%}
+    {%- if model.tag == null && model.typedef == null%}
+    union {{model.name}} {{model.text}};
+    {%- endif -%}
+  {%- case "Enum" -%}
+    {%- if model.tag == null && model.typedef == null%}
+    {%- set locals = namespace (enumerations = []) %}
+    enum {{model.name}} {
+      {%- for e in model.enumeration -%}
+      {%- if (!exists(eq(e.name), locals.enumerations)) -%}
+      {%- set locals.enumerations = locals.enumerations + [e.name] %}
+      __bindomando_{{e.name}} = {{e.c_name}}
+      {%-if not(loop.last)-%},{%-endif-%}
+      {%- endif  -%}
+      {%- endfor %}
+    };
+    {%- endif %}
+  {%- default -%}
+  {%- endswitch %}
+  {%- endif -%}
+{%- endfor -%}
+{%- for name, model in declarations -%}
+  {%- if not model.skip -%}
+  {%- if model.MODEL_TYPE == "Constant" %}
+extern const {{model.c_type}} __bindomando_{{model.name}};
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}

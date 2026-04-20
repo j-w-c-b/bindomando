@@ -1,0 +1,135 @@
+#include "function_example.h"
+#include <errno.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int simple_fn(void)
+{
+    return 0;
+}
+
+int simple_fn_no_explicit_void()
+{
+    return 0;
+}
+
+int fn_with_unnamed_arg(int i)
+{
+    return i + 1;
+}
+
+int fn_with_named_arg(int i)
+{
+    return i + 2;
+}
+
+int fn_with_qualified_arg(const int i)
+{
+    return (i + 3);
+}
+
+int fn_with_pointer_arg(int *i)
+{
+    return (*i) + 4;
+}
+int fn_with_fn_pointer_arg(int (*fn)(int))
+{
+    return (*fn)(0);
+}
+
+int fn_with_string(const char *str)
+{
+    return strlen(str);
+}
+
+void fn_setting_errno(void)
+{
+    errno = 1;
+}
+
+int fn_lwt_preemptive(void)
+{
+    return 9;
+}
+
+int fn_lwt_preemptive_setting_errno(void)
+{
+    errno = 2;
+    return 10;
+}
+
+int fn_lwt_job(void)
+{
+    return 11;
+}
+
+int fn_lwt_job_setting_errno(void)
+{
+    errno = 3;
+    return 12;
+}
+
+int fn_variadic_print_format(const char *fmt, ...)
+{
+    va_list ap;
+    int result;
+    va_start(ap, fmt);
+    result = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    return result;
+}
+
+int fn_lwt_job_variadic_print_format(const char *fmt, ...)
+{
+    va_list ap;
+    int result;
+    va_start(ap, fmt);
+    result = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    return result;
+}
+
+int fn_lwt_preemptive_variadic_print_format(const char *fmt, ...)
+{
+    va_list ap;
+    int result;
+    va_start(ap, fmt);
+    result = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    return result;
+}
+
+int fn_variadic_print_format_setting_errno(const char *fmt, ...)
+{
+    va_list ap;
+    int result;
+    va_start(ap, fmt);
+    result = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    errno = 4;
+    return result;
+}
+
+int fn_lwt_job_variadic_print_format_setting_errno(const char *fmt, ...)
+{
+    va_list ap;
+    int result;
+    va_start(ap, fmt);
+    result = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    errno = 5;
+    return result;
+}
+
+int fn_lwt_preemptive_variadic_print_format_setting_errno(const char *fmt, ...)
+{
+    va_list ap;
+    int result;
+    va_start(ap, fmt);
+    result = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    errno = 6;
+    return result;
+}

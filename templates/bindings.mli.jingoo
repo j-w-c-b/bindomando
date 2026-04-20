@@ -1,0 +1,311 @@
+[@@@warning "-33"]
+
+(** {1 {{config.public_name ? config.public_name : config.module_name}}} *)
+
+{%-
+  set globals = namespace (
+    declared_types = [],
+    declared_sigs = []
+  )
+-%}
+{%- for ext in config.extensions -%}
+{%- switch ext -%}
+  {%- case "posix-types" %}
+open Posix_types
+  {%- case "wchar" || "stdint" || "stdio" || "setjmp" %}
+open Bindomando_types.{{title(ext)}}
+{%- endswitch -%}
+{%- endfor %}
+
+(**/**)
+module Bindomando_C = Bindomando_C
+(**/**)
+
+
+open Ctypes
+open Bindomando_C.Types
+
+{%- for dep in config.module_dependencies %}
+  open {{dep}}
+{%- endfor %}
+
+(** {2 Types} *)
+{%- for ext in config.extensions -%}
+  {%- switch ext -%}
+    {%- case "posix-time2" %}
+module Tm = Bindomando_C.Types.Tm
+module Timespec = Bindomando_C.Types.Timespec
+module Timeval = Bindomando_C.Types.Timeval
+  {%- endswitch -%}
+{%- endfor %}
+
+{% for name, model in types -%}
+  {%- if not (model.skip) -%}
+    {%- switch model.MODEL_TYPE -%}
+      {%- case "Struct" || "Union" -%}
+        {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+          {%- set globals.declared_types = globals.declared_types + [model.id] %}
+          {%- set typed_t = model.typedef ? "t" : (model.MODEL_TYPE == "Struct" ? "t structure" : "t union") %}
+
+  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
+  {%- if model.docs %}
+      {{model.docs}}
+  {%- endif %}
+  *)
+module {{model.module}} : sig
+  type t = {{model.module}}.t
+  val t : {{typed_t}} typ 
+
+    module Field_types : sig
+    {%- for f in model.fields -%}
+      {%- set ftype = get_type(f.type_id) -%}
+      {%- if ftype && ftype.agg_id == model.id && not ftype.skip -%}
+        {%- if ftype.MODEL_TYPE == "Function_pointer" %}
+      module {{f.module}} : sig
+        type f = {{ftype.fn_type}}
+        val f : f fn
+
+        type t = f Ctypes.static_funptr
+        val t : t typ
+      end
+        {%- elif ftype.MODEL_TYPE != "Array" %}
+      module {{f.module}} : sig
+        include module type of {{ftype.module}} (** @inline *)
+      end
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor %}
+    end
+
+    {%- if model.fields != [] %}
+    module Fields : sig
+      include module type of {{model.module}}.Fields (** @inline *)
+    end
+    {{field_accessors(model)}}
+
+    {%- endif %}
+    {%- endif %}
+  end
+  {%- case "Enum" %}
+  {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+  {%- set locals = namespace(v=[], c=[], e=[]) %}
+
+  {%- if model.typedef && (!exists(eq(model.typedef), globals.declared_types)) -%}
+      {%- set globals.declared_types = globals.declared_types + [model.typedef] -%}
+  {%- endif %}
+
+  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
+  {%- if model.docs %}
+  {{model.docs}}
+  {%- endif %}
+  *)
+  module {{model.module}} : sig
+    include module type of {{model.module}}.Variants (** @inline *)
+
+    val t : t typ (** Value representing the {{module.type}} type *)
+  end
+  {%- endif %}
+  {%- case "Typedef" -%}
+  {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+  {%- set target = get_type(model.type_id) %}
+
+  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
+  {%- if model.docs %}
+  {{model.docs}}
+  {%- endif %}
+  *)
+  module {{model.module}} : sig
+    include module type of {{model.module}} (** @inline *)
+
+    {%- if target.fields && not target.skip %}
+
+    module Field_types : sig
+      include module type of {{target.module}}.Field_types
+    end
+
+    module Fields : sig
+      include module type of {{target.module}}.Fields
+    end
+
+    {{field_accessors(target, typedef=true)}}
+    {%- endif %}
+  end
+  {%- endif %}
+
+  {%- case "Pointer" -%}
+  {%- if (!exists(eq(model.id), globals.declared_types)) && !model.agg_id -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+
+  module {{model.module}} : sig
+    include module type of {{model.module}}
+    (** @inline *)
+  end
+  {%- if model.docs %}
+  (** {{model.docs}} *)
+  {%- endif -%}
+  {%- endif -%}
+
+  {%- case "Function_pointer" -%}
+  {%- if (!exists(eq(model.id), globals.declared_types)) && !model.agg_id -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+
+  module {{model.module}} : sig
+    include module type of {{model.module}}
+    (** @inline *)
+
+    module Ptr : sig
+      include module type of (val Foreign.dynamic_funptr ~runtime_lock:false ~thread_registration:true f)
+    end
+  end
+  {%- if model.docs %}
+  (** {{model.docs}} *)
+  {%- endif -%}
+  {%- endif -%}
+  {%- endswitch -%}
+  {%- endif %}
+  {%- endfor %}
+
+(* Function parameter types *)
+{%- for name, model in declarations -%}
+  {%- if model.MODEL_TYPE == "Function" && model.parameters != [] %}
+
+module Function_{{name}} : sig
+  {%- for pname, pid in model.parameters -%}
+    {%- set ptype = get_type(pid) -%}
+    {%- if ptype != null && not ptype.skip %}
+  module {{title(pname)}} : sig
+    include module type of {{ptype.module}}
+  end
+    {%- endif -%}
+  {%- endfor %}
+end
+  {%- endif -%}
+{%- endfor -%}
+
+{%%}
+
+(** {2 Functions} *)
+
+{% for name, model in declarations -%}
+  {%- if not (model.skip_type) -%}
+    {%- if model.MODEL_TYPE == "Function" %}
+
+val {{model.name}} : {{model.type}} {{deprecated(model)}}
+  (**  [{{model.name}}
+      {%- if model.parameters == [] -%}
+        {%%} ()
+      {%- else -%}
+        {%- for name, _id in model.parameters -%}
+          {%%} {{name}}
+        {%- endfor -%}
+      {%- endif -%}
+      ]
+      {%- if model.docs -%}
+      : {{model.docs}}
+      {%- endif -%}
+  *)
+  {%- endif -%}
+  {%- endif -%}
+  {%- endfor %}
+
+(** {2 Constants} *)
+
+include module type of Bindomando_C.Constants (** @inline *)
+
+{%- for name, model in declarations -%}
+  {%- if model.MODEL_TYPE == "Constant" %}
+
+val {{model.name}} : {{model.type}}
+    {%- if model.docs %}
+(** {{model.docs}}
+  *)
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- for name, model in types -%}
+  {%- if model.MODEL_TYPE == "Enum" && not model.skip -%}
+    {%- for e in model.enumeration %}
+
+val {{e.name}} : int64
+      {%- if e.docs %}
+  (** {{e.docs}} *)
+      {%- else %}
+  (** Enumeration value [{{e.c_name}}] *)
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor %}
+
+{%- macro field_accessors(model, typedef=false) %}
+    {%- set t -%}
+    {%- if typedef || model.is_typedef -%}
+    t
+    {%- elif model.MODEL_TYPE == "Struct"%}
+    t structure
+    {%- else -%}
+    t union
+    {%- endif -%}
+    {%- endset -%}
+    {%- set locals = namespace(settable_params = [], pointer_params = [])-%}
+    {%- for f in model.fields -%}
+      {%- if not f.bits -%}
+        {%- set locals.settable_params = locals.settable_params + [f] -%}
+      {%- endif -%}
+      {%- if f.is_pointer -%}
+        {%- set locals.pointer_params = locals.pointer_params + [f] -%}
+      {%- endif -%}
+    {%- endfor %}
+
+    val make :
+    {%- if locals.settable_params != [] -%}
+      {%- for f in locals.settable_params -%}
+        {%- set ftype = get_type(f.type_id) -%}
+          (* parameter {{f.name}} has type {{format(ftype)}} *)
+          {%- if ftype && ftype.agg_id == model.id && not ftype.skip -%}
+            {%%} Field_types.{{f.module}}.t
+          {%- else -%}
+            {%%} {{f.type}}
+          {%- endif -%}
+          {%%}{{not loop.last ? " -> " : ""}}
+      {%- endfor -%}
+    {%- else -%}
+    {%%} ()
+    {%- endif -%}
+    {%%} -> {{t}}
+
+    module Get : sig
+      {%- for f in locals.settable_params %}
+
+      val {{f.name}} : {{t}} ->
+        {%- set ftype = get_type(f.type_id) -%}
+          {%- if ftype && ftype.agg_id == model.id && not ftype.skip -%}
+            {%%} Field_types.{{f.module}}.t
+          {%- else -%}
+            {%%} {{f.type}}
+          {%- endif -%}
+      {%- endfor %}
+    end
+
+    module Set : sig
+      {%- for f in locals.settable_params %}
+
+      val {{f.name}} : {{t}} ->
+        {%- set ftype = get_type(f.type_id) -%}
+          {%- if ftype && ftype.agg_id == model.id && not ftype.skip -%}
+            {%%} Field_types.{{f.module}}.t
+          {%- else -%}
+            {%%} {{f.type}}
+          {%- endif -%}
+          {%%} -> unit
+      {%- endfor %}
+    end
+{%- endmacro -%}
+
+{%- macro deprecated(f) -%}
+{%- if f.deprecated -%}
+{%%}[@@deprecated{{f.deprecated != true ? (" " + f.deprecated) : ""}}]{%%}
+{%- endif -%}
+{%- endmacro -%}

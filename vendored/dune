@@ -1,0 +1,30 @@
+(data_only_dirs tree-sitter)
+
+(rule
+ (deps
+  (source_tree tree-sitter)
+  (alias include/tree_sitter/tree-sitter-headers))
+ (targets libtree-sitter.a tree-sitter.pc)
+ (alias lib)
+ (action
+  (no-infer
+   (progn
+    (chdir
+     tree-sitter
+     (run make static tree-sitter.pc PREFIX=%{workspace_root}/vendored))
+    (run mkdir -p include/tree_sitter)
+    (copy tree-sitter/libtree-sitter.a libtree-sitter.a)
+    (copy tree-sitter/tree-sitter.pc tree-sitter.pc)))))
+
+(rule
+ (deps
+  (source_tree tree-sitter))
+ (targets tree-sitter.exe)
+ (enabled_if %{env:REBUILD_GRAMMAR=false})
+ (action
+  (no-infer
+   (progn
+    (chdir
+     tree-sitter
+     (run cargo build --release))
+    (copy tree-sitter/target/release/tree-sitter tree-sitter.exe)))))

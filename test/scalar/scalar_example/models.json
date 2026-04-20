@@ -1,0 +1,468 @@
+{
+  "declarations": {
+  "SCALAR_B":
+    {
+      "MODEL_TYPE": "Constant",
+      "name": "scalar_b",
+      "c_name": "SCALAR_B",
+      "c_type": "bool",
+      "value": "true",
+      "type": "bool",
+      "type_value": "bool",
+      "docs": "Boolean constant [true]"
+    },
+  "SCALAR_C":
+    {
+      "MODEL_TYPE": "Constant",
+      "name": "scalar_c",
+      "c_name": "SCALAR_C",
+      "c_type": "char",
+      "value": "'c'",
+      "type": "char",
+      "type_value": "char",
+      "docs": "Char constant 'c'"
+    },
+  "SCALAR_I":
+    {
+      "MODEL_TYPE": "Constant",
+      "name": "scalar_i",
+      "c_name": "SCALAR_I",
+      "c_type": "int",
+      "value": "-33",
+      "type": "int",
+      "type_value": "int",
+      "docs": "Integer constant -33"
+    },
+  "SCALAR_UC":
+    {
+      "MODEL_TYPE": "Constant",
+      "name": "scalar_uc",
+      "c_name": "SCALAR_UC",
+      "c_type": "unsigned char",
+      "value": "41",
+      "type": "Unsigned.uchar",
+      "type_value": "uchar",
+      "docs": "Unsigned char constant ')'"
+    },
+  "b":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "B.t",
+      "type_value": "B.t",
+      "type_id": 2
+    },
+  "c":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "C.t",
+      "type_value": "C.t",
+      "type_id": 4
+    },
+  "d":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "D.t",
+      "type_value": "D.t",
+      "type_id": 22
+    },
+  "fl":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Fl.t",
+      "type_value": "Fl.t",
+      "type_id": 20
+    },
+  "i":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "I.t",
+      "type_value": "I.t",
+      "type_id": 8
+    },
+  "l":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "L.t",
+      "type_value": "L.t",
+      "type_id": 12
+    },
+  "ll":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Ll.t",
+      "type_value": "Ll.t",
+      "type_id": 16
+    },
+  "uc":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Uc.t",
+      "type_value": "Uc.t",
+      "type_id": 6
+    },
+  "ui":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Ui.t",
+      "type_value": "Ui.t",
+      "type_id": 10
+    },
+  "ul":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Ul.t",
+      "type_value": "Ul.t",
+      "type_id": 14
+    },
+  "ull":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Ull.t",
+      "type_value": "Ull.t",
+      "type_id": 18
+    }
+},
+  "types": {
+  "1":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 1,
+      "c_name": "_Bool",
+      "name": "bool",
+      "type": "bool",
+      "type_value": "bool",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "3":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 3,
+      "c_name": "char",
+      "name": "char",
+      "type": "char",
+      "type_value": "char",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "5":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 5,
+      "c_name": "unsigned char",
+      "name": "Unsigned.uchar",
+      "type": "Unsigned.uchar",
+      "type_value": "uchar",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "7":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 7,
+      "c_name": "int",
+      "name": "int",
+      "type": "int",
+      "type_value": "int",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "9":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 9,
+      "c_name": "unsigned int",
+      "name": "Unsigned.uint",
+      "type": "Unsigned.uint",
+      "type_value": "uint",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "11":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 11,
+      "c_name": "long",
+      "name": "Signed.long",
+      "type": "Signed.long",
+      "type_value": "long",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "13":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 13,
+      "c_name": "unsigned long",
+      "name": "Unsigned.ulong",
+      "type": "Unsigned.ulong",
+      "type_value": "ulong",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "15":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 15,
+      "c_name": "long long",
+      "name": "Signed.llong",
+      "type": "Signed.llong",
+      "type_value": "llong",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "17":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 17,
+      "c_name": "unsigned long long",
+      "name": "Unsigned.ullong",
+      "type": "Unsigned.ullong",
+      "type_value": "ullong",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "19":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 19,
+      "c_name": "float",
+      "name": "float",
+      "type": "float",
+      "type_value": "float",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "21":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 21,
+      "c_name": "double",
+      "name": "float",
+      "type": "float",
+      "type_value": "double",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "2":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 2,
+      "module": "B",
+      "name": "b",
+      "c_name": "b",
+      "skip": false,
+      "type": "B.t",
+      "type_value": "B.t",
+      "type_id": 1,
+      "dependencies": [
+                        1
+                      ],
+      "docs": "Typedef to bool",
+      "final_type_id": 1,
+      "is_typedef": true
+    },
+  "4":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 4,
+      "module": "C",
+      "name": "c",
+      "c_name": "c",
+      "skip": false,
+      "type": "C.t",
+      "type_value": "C.t",
+      "type_id": 3,
+      "dependencies": [
+                        3
+                      ],
+      "docs": "Typedef to char",
+      "final_type_id": 3,
+      "is_typedef": true
+    },
+  "6":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 6,
+      "module": "Uc",
+      "name": "uc",
+      "c_name": "uc",
+      "skip": false,
+      "type": "Uc.t",
+      "type_value": "Uc.t",
+      "type_id": 5,
+      "dependencies": [
+                        5
+                      ],
+      "docs": "Typedef to unsigned char",
+      "final_type_id": 5,
+      "is_typedef": true
+    },
+  "8":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 8,
+      "module": "I",
+      "name": "i",
+      "c_name": "i",
+      "skip": false,
+      "type": "I.t",
+      "type_value": "I.t",
+      "type_id": 7,
+      "dependencies": [
+                        7
+                      ],
+      "docs": "Typedef to int",
+      "final_type_id": 7,
+      "is_typedef": true
+    },
+  "10":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 10,
+      "module": "Ui",
+      "name": "ui",
+      "c_name": "ui",
+      "skip": false,
+      "type": "Ui.t",
+      "type_value": "Ui.t",
+      "type_id": 9,
+      "dependencies": [
+                        9
+                      ],
+      "docs": "Typedef to unsigned int",
+      "final_type_id": 9,
+      "is_typedef": true
+    },
+  "12":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 12,
+      "module": "L",
+      "name": "l",
+      "c_name": "l",
+      "skip": false,
+      "type": "L.t",
+      "type_value": "L.t",
+      "type_id": 11,
+      "dependencies": [
+                        11
+                      ],
+      "docs": "Typedef to long",
+      "final_type_id": 11,
+      "is_typedef": true
+    },
+  "14":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 14,
+      "module": "Ul",
+      "name": "ul",
+      "c_name": "ul",
+      "skip": false,
+      "type": "Ul.t",
+      "type_value": "Ul.t",
+      "type_id": 13,
+      "dependencies": [
+                        13
+                      ],
+      "docs": "Typedef to unsigned long",
+      "final_type_id": 13,
+      "is_typedef": true
+    },
+  "16":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 16,
+      "module": "Ll",
+      "name": "ll",
+      "c_name": "ll",
+      "skip": false,
+      "type": "Ll.t",
+      "type_value": "Ll.t",
+      "type_id": 15,
+      "dependencies": [
+                        15
+                      ],
+      "docs": "Typedef to long long",
+      "final_type_id": 15,
+      "is_typedef": true
+    },
+  "18":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 18,
+      "module": "Ull",
+      "name": "ull",
+      "c_name": "ull",
+      "skip": false,
+      "type": "Ull.t",
+      "type_value": "Ull.t",
+      "type_id": 17,
+      "dependencies": [
+                        17
+                      ],
+      "docs": "Typedef to unsigned long long",
+      "final_type_id": 17,
+      "is_typedef": true
+    },
+  "20":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 20,
+      "module": "Fl",
+      "name": "fl",
+      "c_name": "fl",
+      "skip": false,
+      "type": "Fl.t",
+      "type_value": "Fl.t",
+      "type_id": 19,
+      "dependencies": [
+                        19
+                      ],
+      "docs": "Typedef to float",
+      "final_type_id": 19,
+      "is_typedef": true
+    },
+  "22":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 22,
+      "module": "D",
+      "name": "d",
+      "c_name": "d",
+      "skip": false,
+      "type": "D.t",
+      "type_value": "D.t",
+      "type_id": 21,
+      "dependencies": [
+                        21
+                      ],
+      "docs": "Typedef to double",
+      "final_type_id": 21,
+      "is_typedef": true
+    }
+}
+}

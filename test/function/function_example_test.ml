@@ -1,0 +1,153 @@
+open Function_example
+
+let test_simple_fn () =
+  let res = simple_fn () in
+  Alcotest.(check int) "simple_fn" 0 res
+
+let test_simple_fn_no_explicit_void () =
+  let res = simple_fn_no_explicit_void () in
+  Alcotest.(check int) "simple_fn_no_explicit_void" 0 res
+
+let test_fn_with_unnamed_arg () =
+  let res = fn_with_unnamed_arg 1 in
+  Alcotest.(check int) "fn_with_unnamed_arg" 2 res
+
+let test_fn_with_named_arg () =
+  let res = fn_with_named_arg 1 in
+  Alcotest.(check int) "fn_with_named_arg" 3 res
+
+let test_fn_with_qualified_arg () =
+  let res = fn_with_qualified_arg 3 in
+  Alcotest.(check int) "fn_with_qualified_arg" 6 res
+
+let test_fn_with_pointer_arg () =
+  let p = Ctypes.(allocate int 1) in
+  let res = fn_with_pointer_arg p in
+  Alcotest.(check int) "fn_with_pointer_arg" 5 res
+
+let test_fn_with_fn_pointer_arg () =
+  let fn = Function_fn_with_fn_pointer_arg.Fn.Ptr.of_fun (fun i -> i + 42) in
+  let fnptr =
+    Ctypes.coerce Function_fn_with_fn_pointer_arg.Fn.Ptr.t
+      Function_fn_with_fn_pointer_arg.Fn.t fn
+  in
+  let res =
+    Fun.protect
+      ~finally:(fun () -> Function_fn_with_fn_pointer_arg.Fn.Ptr.free fn)
+      (fun () -> fn_with_fn_pointer_arg fnptr)
+  in
+  Alcotest.(check int) "fn_with_fn_pointer_arg" res 42
+
+let test_fn_with_string () =
+  let res = fn_with_string (Ctypes_std_views.char_ptr_of_string "hello") in
+  Alcotest.(check int) "fn_with_string" res 5
+
+let test_fn_setting_errno () =
+  let _res, errno = fn_setting_errno () in
+  Alcotest.(check int) "fn_setting_errno" errno 1
+
+let test_fn_lwt_preemptive () =
+  let res = Lwt_main.run (fn_lwt_preemptive ()) in
+  Alcotest.(check int) "fn_lwt_preemptive" res 9
+
+let test_fn_lwt_preemptive_setting_errno () =
+  let res, errno = Lwt_main.run (fn_lwt_preemptive_setting_errno ()) in
+  Alcotest.(check int) "fn_lwt_preemptive_setting_errno" res 10;
+  Alcotest.(check int) "fn_lwt_preemptive_setting_errno" 2 errno
+
+let test_fn_lwt_job () =
+  let res = Lwt_main.run (fn_lwt_job ()) in
+  Alcotest.(check int) "fn_lwt_job" res 11
+
+let test_fn_lwt_job_setting_errno () =
+  let res, errno = Lwt_main.run (fn_lwt_job_setting_errno ()) in
+  Alcotest.(check int) "fn_lwt_job_setting_errno" res 12;
+  Alcotest.(check int) "fn_lwt_job_setting_errno" errno 3
+
+let test_fn_variadic_print_format () =
+  let res = fn_variadic_print_format "Hello %d %B" 42 true in
+  let ocaml_res = Format.kasprintf String.length "Hello %d %B" 42 true in
+  Alcotest.(check int) "fn_variadic_print_format" res ocaml_res
+
+let test_fn_lwt_job_variadic_print_format () =
+  let res =
+    Lwt_main.run (fn_lwt_job_variadic_print_format "Hello %d %B" 42 true)
+  in
+  let ocaml_res = Format.kasprintf String.length "Hello %d %B" 42 true in
+  Alcotest.(check int) "fn_lwt_job_variadic_print_format" res ocaml_res
+
+let test_fn_lwt_preemptive_variadic_print_format () =
+  let res =
+    Lwt_main.run (fn_lwt_preemptive_variadic_print_format "Hello %d %B" 42 true)
+  in
+  let ocaml_res = Format.kasprintf String.length "Hello %d %B" 42 true in
+  Alcotest.(check int) "fn_lwt_preemptive_variadic_print_format" res ocaml_res
+
+let test_fn_variadic_print_format_setting_errno () =
+  let res, errno =
+    fn_variadic_print_format_setting_errno "Hello %d %B" 42 true
+  in
+  let ocaml_res = Format.kasprintf String.length "Hello %d %B" 42 true in
+  Alcotest.(check int) "fn_variadic_print_format_setting_errno" res ocaml_res;
+  Alcotest.(check int) "fn_variadic_print_format_setting_errno" 4 errno
+
+let test_fn_lwt_job_variadic_print_format_setting_errno () =
+  let res, errno =
+    Lwt_main.run
+      (fn_lwt_job_variadic_print_format_setting_errno "Hello %d %B" 42 true)
+  in
+  let ocaml_res = Format.kasprintf String.length "Hello %d %B" 42 true in
+  Alcotest.(check int)
+    "fn_lwt_job_variadic_print_format_setting_errno " res ocaml_res;
+  Alcotest.(check int) "fn_lwt_job_variadic_print_format_setting_errno" 5 errno
+
+let test_fn_lwt_preemptive_variadic_print_format_setting_errno () =
+  let res, errno =
+    Lwt_main.run
+      (fn_lwt_preemptive_variadic_print_format_setting_errno "Hello %d %B" 42
+         true)
+  in
+  let ocaml_res = Format.kasprintf String.length "Hello %d %B" 42 true in
+  Alcotest.(check int)
+    "fn_lwt_preemptive_variadic_print_format_setting_errno" res ocaml_res;
+  Alcotest.(check int)
+    "fn_lwt_preemptive_variadic_print_format_setting_errno" 6 errno
+
+let () =
+  let open Alcotest in
+  run "Function"
+    [
+      ( "Examples",
+        [
+          test_case "simple_fun" `Quick test_simple_fn;
+          test_case "simple_fun_no_explicit_void" `Quick
+            test_simple_fn_no_explicit_void;
+          test_case "test_fn_with_unnamed_arg" `Quick test_fn_with_unnamed_arg;
+          test_case "test_fn_with_named_arg" `Quick test_fn_with_named_arg;
+          test_case "test_fn_with_qualified_arg" `Quick
+            test_fn_with_qualified_arg;
+          test_case "test_fn_with_pointer_arg" `Quick test_fn_with_pointer_arg;
+          test_case "test_fn_with_fn_pointer_arg" `Quick
+            test_fn_with_fn_pointer_arg;
+          test_case "test_fn_with_string" `Quick test_fn_with_string;
+          test_case "test_fn_setting_errno" `Quick test_fn_setting_errno;
+          test_case "test_fn_lwt_preemptive" `Quick test_fn_lwt_preemptive;
+          test_case "test_fn_lwt_preemptive_setting_errno" `Quick
+            test_fn_lwt_preemptive_setting_errno;
+          test_case "test_fn_lwt_job" `Quick test_fn_lwt_job;
+          test_case "test_fn_lwt_job_setting_errno" `Quick
+            test_fn_lwt_job_setting_errno;
+          test_case "test_fn_variadic_print_format" `Quick
+            test_fn_variadic_print_format;
+          test_case "test_fn_lwt_job_variadic_print_format" `Quick
+            test_fn_lwt_job_variadic_print_format;
+          test_case "test_fn_lwt_preemptive_variadic_print_format" `Quick
+            test_fn_lwt_preemptive_variadic_print_format;
+          test_case "test_fn_variadic_print_format_setting_errno" `Quick
+            test_fn_variadic_print_format_setting_errno;
+          test_case "test_fn_lwt_job_variadic_print_format_setting_errno" `Quick
+            test_fn_lwt_job_variadic_print_format_setting_errno;
+          test_case "test_fn_lwt_preemptive_variadic_print_format_setting_errno"
+            `Quick test_fn_lwt_preemptive_variadic_print_format_setting_errno;
+        ] );
+    ]

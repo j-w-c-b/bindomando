@@ -1,0 +1,4 @@
+(library
+ (name treesitter)
+ (package bindomando)
+ (libraries ctypes-foreign treesitter_sys logs))

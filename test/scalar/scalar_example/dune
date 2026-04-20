@@ -1,0 +1,30 @@
+(include dune.inc)
+
+(rule
+ (targets
+  dune.inc
+  function_description_sequential_ignore_errno.ml
+  models.json
+  preamble.h
+  scalar_example.ml
+  scalar_example.mli
+  stubs.c
+  stubs.ml
+  type_description.ml)
+ (mode promote)
+ (deps
+  (file "scalar_example.sexp")
+  (file "../lib/scalar_example.h")
+  (alias_rec "%{project_root}/templates"))
+ (action
+  (run
+   "%{bin:bindomando}"
+   "-d"
+   "workspace_root=%{workspace_root}"
+   "-d"
+   "context_name=%{context_name}"
+   "-p"
+   "%{project_root}/templates"
+   "scalar_example.sexp"
+   "-o"
+   ".")))

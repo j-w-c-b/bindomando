@@ -1,0 +1,27 @@
+(executable
+ (name wchar_h_types)
+ (modules wchar_h_types)
+ (foreign_stubs
+  (language c)
+  (names wchar_h)))
+
+(executable
+ (name stdint_types)
+ (modules stdint_types)
+ (foreign_stubs
+  (language c)
+  (names stdint)))
+
+(executable
+ (name stdio_types)
+ (modules stdio_types)
+ (foreign_stubs
+  (language c)
+  (names stdio_h)))
+
+(executable
+ (name setjmp_types)
+ (modules setjmp_types)
+ (foreign_stubs
+  (language c)
+  (names setjmp_types)))

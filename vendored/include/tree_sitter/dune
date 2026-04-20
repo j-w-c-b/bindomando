@@ -1,0 +1,8 @@
+(rule
+ (deps
+  (source_tree ../../tree-sitter))
+ (alias tree-sitter-headers)
+ (targets api.h)
+ (action
+  (no-infer
+   (copy ../../tree-sitter/lib/include/tree_sitter/api.h %{targets}))))

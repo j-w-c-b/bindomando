@@ -1,0 +1,17 @@
+(library
+ (name templates)
+ (package bindomando)
+ (libraries camelsnakekebab config models jingoo logs str uri))
+
+(alias
+ (name templates)
+ (deps
+  (glob_files *.jingoo)))
+
+(install
+ (package bindomando)
+ (section
+  (site
+   (bindomando templates)))
+ (files
+  (glob_files *.jingoo)))

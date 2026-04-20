@@ -1,0 +1,15 @@
+[@@@warning "-33"]
+
+open Ctypes
+
+open Types_generated
+
+module Functions (F : Ctypes.FOREIGN) = struct
+  open F
+  {% for name, model in declarations -%}
+  {%- if model.MODEL_TYPE == "Constant" %}
+
+  let {{model.name}} : {{model.type}} ptr result = foreign_value "__bindomando_{{model.name}}" (const {{model.type_value}})
+  {%- endif -%}
+  {%- endfor %}
+end

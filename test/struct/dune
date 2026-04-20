@@ -1,0 +1,3 @@
+(test
+ (name struct_example_test)
+ (libraries struct_example alcotest))

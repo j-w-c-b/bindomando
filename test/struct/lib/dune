@@ -1,0 +1,4 @@
+(foreign_library
+ (archive_name struct_example)
+ (language c)
+ (names struct_example))

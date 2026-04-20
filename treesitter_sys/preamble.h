@@ -1,0 +1,3 @@
+#include <tree_sitter/api.h>
+extern const int __bindomando_tree_sitter_language_version;
+extern const int __bindomando_tree_sitter_min_compatible_language_version;

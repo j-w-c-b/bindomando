@@ -1,0 +1,4 @@
+(foreign_library
+ (archive_name union_example)
+ (language c)
+ (names union_example))

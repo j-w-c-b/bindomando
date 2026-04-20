@@ -1,0 +1,10 @@
+{0 Bindomando}
+
+Bindomando is a tool to generate low-level OCaml bindings directly from
+C headers.
+
+{1 {{!page-intro}Introduction}}
+{1 {{!page-quickstart}Quickstart}}
+{1 {{!page-type_bindings}Type Bindings}}
+{1 {{!page-function_bindings}Function Bindings}}
+{1 {{!page-configuration}Configuration}}

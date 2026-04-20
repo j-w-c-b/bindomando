@@ -1,0 +1,5 @@
+break-infix=fit-or-vertical
+break-infix-before-func
+exp-grouping=preserve
+type-decl=sparse
+ocaml-version=5.4.0

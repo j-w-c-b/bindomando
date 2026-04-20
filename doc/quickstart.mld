@@ -1,0 +1,204 @@
+{0 Bindomando: Quickstart}
+
+{1 {{!page-intro}Introduction}}
+{1 Quickstart}
+
+This quickstart shows how to integrate [bindomando] stub generation into a dune
+project. For this quickstart example, we'll create bindings for the posix "fnmatch" function in
+the clibrary.
+
+{2 Creating the dune project}
+
+{3 Create a directory for the project}
+
+{@sh[
+mkdir fnmatch
+cd fnmatch
+]}
+
+{3 Create a dune project }
+
+Create a file called [dune-project] with the following contents:
+
+{[
+(lang dune 3.7)
+(using ctypes 0.3)
+(generate_opam_files true)
+(package
+  (name fnmatch)
+  (depends bindomando)
+)
+]}
+
+{2 Creating the bindings library}
+
+Now, we'll create a library configuration to use bindomando to generate bindings for fnmatch.
+
+{3 Create a directory to contain the bindings library}
+
+{@sh[mkdir fnmatch]}
+
+{3 Add a bindomando configuration file}
+
+Create a file called [fnmatch.sexp] in the [fnmatch] directory with the following contents:
+
+{[
+(module fnmatch)
+(external_library c)
+(package fnmatch)
+(match_headers "fnmatch.h")
+(input "
+#include <fnmatch.h>
+")
+(log_level app)
+]}
+
+{3 Add a dune file to build the bindings}
+
+Create a file called [dune] in the [fnmatch] directory with the following contents.
+
+{[
+(include dune.inc)
+
+(rule
+ (targets
+    constants_description.ml
+    dune.inc
+    function_description_sequential_ignore_errno.ml
+    models.json
+    preamble.h
+    fnmatch.ml
+    fnmatch.mli
+    stubs.c
+    stubs.ml
+    type_description.ml
+ )
+ (mode promote)
+ (deps (:config (file "fnmatch.sexp")))
+ (action
+    (run "bindomando" "%{config}" "-o" ".")))
+]}
+
+{3 Create an empty dune.inc file}
+
+Run the following command to create an empty dune.inc file which is included by the dune file.
+
+{@sh[
+touch fnmatch/dune.inc
+]}
+
+
+{3 Generate the bindings library}
+
+Run the [dune build] command to generate the bindings. Since the dune.inc file is empty, you'll
+need to run it twice, and the first type you'll get an error
+[The package fnmatch does not have any user defined stanzas attached to it.]
+
+
+{3 Add support for macro constants}
+
+fnmatch includes some macro constants. To have those included in the generated bindings, you'll
+need to modify the [fnmatch.sexp] file.
+
+Add the following stanza to generate bindings for the macros
+
+{[
+(macro_types
+  ("FNM_.*" int)
+)
+]}
+
+{3 Regenerate bindings}
+Run [dune build] to recreate the bindings.
+
+{2 Use the bindings}
+
+Create a directory [bin] to contain a program which uses your bindings.
+
+{@sh[mkdir bin]}
+
+Create a test program [bin/fnmatch_example.ml] with the following contents
+
+{[
+open Fnmatch
+open Ctypes_std_views
+
+type flag = FNM_NOESCAPE | FNM_PATHNAME | FNM_PERIOD
+
+let flags_to_int flags =
+  List.fold_left
+    (fun acc f ->
+      match f with
+      | FNM_NOESCAPE -> acc lor fnm_noescape
+      | FNM_PATHNAME -> acc lor fnm_pathname
+      | FNM_PERIOD -> acc lor fnm_period)
+    0 flags
+
+let fnmatch pattern string flags =
+  let pattern_ptr = char_ptr_of_string pattern
+  and string_ptr = char_ptr_of_string string
+  and flags_int = flags_to_int flags in
+  let res = fnmatch pattern_ptr string_ptr flags_int in
+  ignore (Sys.opaque_identity (pattern_ptr, string_ptr));
+  res
+
+let usage i =
+  Format.printf
+    "Usage: %s [--no-escape | --pathname | --period] pattern string\n"
+    Sys.argv.(0);
+  exit i
+
+let () =
+  let argc = Array.length Sys.argv in
+  let pattern = ref None and string = ref None in
+  if argc < 3 then usage 1;
+  let flags =
+    Array.fold_left
+      (fun flags arg ->
+        match arg with
+        | "--no-escape" -> FNM_NOESCAPE :: flags
+        | "--pathname" -> FNM_PATHNAME :: flags
+        | "--period" -> FNM_PERIOD :: flags
+        | other ->
+            if Option.is_none !pattern then (
+              pattern := Some other;
+              flags)
+            else if Option.is_none !string then (
+              string := Some other;
+              flags)
+            else (
+              Format.eprintf "Invalid parameter %s" other;
+              exit 1))
+      []
+      (Array.sub Sys.argv 1 (argc - 1))
+  in
+  if Option.is_none !pattern then usage 1
+  else if Option.is_none !string then usage 1
+  else
+    let res = fnmatch (Option.get !pattern) (Option.get !string) flags in
+    if res = fnm_nomatch then print_endline "No match"
+    else print_endline "Match";
+    exit res
+]}
+
+and a file [bin/dune] with the following contents:
+
+{[
+(executable
+  (name fnmatch_example)
+  (libraries ctypes fnmatch))
+]}
+
+{2 Build and execute the example program}
+
+{@sh[
+% dune build
+% dune exec bin/fnmatch_example.exe '*.c' 'foo.h'
+No match
+% dune exec bin/fnmatch_example.exe '*.c' 'foo.c'
+Match
+]}
+
+{1 {{!page-type_bindings}Type Bindings}}
+{1 {{!page-function_bindings}Function Bindings}}
+{1 {{!page-configuration}Configuration}}

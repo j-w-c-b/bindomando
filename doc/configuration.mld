@@ -1,0 +1,245 @@
+{0 Bindomando: Configuration}
+
+{1 {{!page-intro}Introduction}}
+{1 {{!page-quickstart}Quickstart}}
+{1 {{!page-type_bindings}Type Bindings}}
+{1 {{!page-function_bindings}Function Bindings}}
+
+{1 Configuration}
+
+To configure bindomando to create bindings for a C API, you'll need to create a configuration
+file. The configuration file is in sexp format.
+
+Bindomando supports finding API packages via {{!pkgconfig}pkg-config}. If the
+API does not include a [.pc] file, you can explicitly set preprocessor, compiler and linker flags
+with the {{!include_dirs}include_dirs}, {{!cflags}cflags}, and {{!external_libraries}external_library}
+configuration keys.
+
+The currently supported configuration keys follow:
+
+{2 Input [required]}
+
+({b input} {i string})
+
+The input value is the C code as input to the preprocessor, typically an #include statement
+
+{2 Preprocessor}
+({b preprocessor} {i string}..)
+
+Preprocessor string. If omitted, the default of [cc -dD -E -C -] is used
+
+{2 Log level}
+
+({b log_level} \[[app] | [error] | [warning] | [info] | [debug]\]) 
+
+Set the log level. The default is [app]. The values represent values from the {!/logs/Logs.type-level} type.
+
+
+{2:include_dirs Include directories}
+
+({b include_dirs} {i path...})
+
+A list of directories to add to the include path when processing the input. This may be omitted
+if using {!pkgconfig} to locate package information.
+
+{2:pkgconfig Package Config}
+
+({b pkgconfig} {i package-name...})
+
+A list of [pkgconfig] packages to query for command-line options to preprocess,
+compile and link with an API package. If multiple package names are provided
+the first one will
+be used as the package value in the dune ([ctypes] ([external_library_name] {i package}))
+stanza when compiling the generated bindings.
+
+{2:cflags Compiler Flags}
+
+{2 Match headers}
+
+({b match_headers} {i path_re...})
+
+Bindomando parses the output of the C processor operating on the
+{{!input}input} value. Since that will typically include system libraries, you
+need to tell bindomando which headers are part of the API package you are
+interested in. The value of the {b match_headers} binding is a list of strings
+that are parsed with {{!/str/Str.regexp}[Str.regexp]} and applied to the names of the headers
+included in the output.
+
+Bindomando includes types and functions in headers which match any of those
+regular expressions in the generated output bindings.
+
+Bindomando parses other types and functions. Bindomando uses the type information
+to declare aggregate types and functions which use those types. Those types must be
+either compatible with those in the Ctypes module, or processed by one of the
+{{!extensions}extension} modules in order to be used.
+
+{2 Module}
+
+({b module} {i name})
+
+Name of the generated bindings module. If omitted the name {b Bindings} is used.
+
+{2:external_libraries External libraries}
+{2 Skip declarations}
+
+({b skip_declarations} {i function_name_regexp...})
+
+The {b skip_declarations} binding contains a list of strings parsed using {!Str.regexp}.
+When bindomando encounters a function, typedef, or variable whose name matches
+any of these expressions, it omits the object from the generated bindings.
+
+This may be useful for APIs that you don't need in OCaml or which bindomando can not generated
+a valid binding for. A partial list of constructs that bindomando can't handle is included in
+the {!page-intro.section-limitations} section of the introduction.
+
+
+{2 Skip types}
+
+({b skip_types} {i type_name_regexp...})
+
+The {b skip_types} binding contains a list of strings parsed using
+{!Str.regexp}. When bindomando encounters a typedef, struct tag, union tag, or
+enum tag which matches any of these expressions, it omits the object from the
+generated type bindings.
+
+
+{2 Bindomand Library Dependencies}
+
+{2 Constants Generation}
+
+({b macro_types}
+  ({i name_regexp} {i c_type})...
+)
+
+The {b constant_types} binding contains a list of pairs, each containing a
+string parsed with {!Str.regexp} and a c type name. If these are specified, bindomando
+attempts to match each preprocessor macro name with the name expressions. If a macro
+matches, bindomando generates a C constant value of type {i c_type} which is the value of
+the macro and a OCaml value which contains the same value.
+
+As a special case, if the {i c_type} name is [string], bindomando creates a [const char *]
+C value with a OCaml binding using the Ctypes string view. Bindomando is able to emit
+bindings for constants of non-integer types.
+
+{2 Function Concurrency}
+
+({b unlocked} {i function_name_regexp}...)
+({b lwt_jobs} {i function_name_regexp}...)
+({b lwt_preemptive} {i function_name_regexp}...)
+({b sequential} {i function_name_regexp}...)
+
+The {b unlocked}, {b lwt_jobs}, {b lwt_preemptive}, and {b sequential} bindings
+all take a list of strings which are parsed by {!Str.regexp}. When bindomando
+generates bindings for a function, if the function name matches
+one of those expressions, its concurrency mode will be set using corresponding
+concurrency configuration as described in
+{{:https://dune.readthedocs.io/en/latest/foreign-code.html#ctypes-field-reference}the
+Dune foreign libraries documentation}. Bindomando compares the concurrency types
+in the order {b unlocked}, {b lwt_jobs}, {b lwt_preemptive}, and {b sequential} and
+uses the first match. If none match, the function binding is created as sequential.
+
+{2 Function Errno Policy}
+
+({b return_errno} {i function_name_regexp}...)
+
+The {b return_errno} binding takes a list of strings which are parsed by
+{!Str.regexp}. When bindomando generates bindings for a function, if the
+function name matches one of those expressions, the it modifies its return
+value to be a tuple containing both the function return value and the current
+value of the C [errno] variable.
+
+{2 OCaml Public Name}
+
+({b public_name} {i library_name})
+
+The {b public_name} binding takes a string value. If set, bindomando sets the
+{b public_name} value in the dune library stanza for the bindings library.
+See
+{{:https://dune.readthedocs.io/en/latest/reference/dune/library.html}the Dune
+library documentation}
+
+
+{2 OCaml Package Name}
+
+({b package} {i package})
+
+The {b package} binding takes a string value. If set, bindomando sets the
+{b package} in the dune library stanza name for the bindings library. See
+{{:https://dune.readthedocs.io/en/latest/reference/dune/library.html}the Dune
+library documentation}
+
+{%html:
+<!--
+
+{2 Additional C Stubs }
+
+({b c_stubs} "{i c code}")
+
+The {b c_stubs} binding contains additional C code to compile into the bindings.
+This can be used to wrap C functions to make their inputs or outputs easier to
+handle in the OCaml bindings.
+
+{2 Additional OCaml Stubs }
+
+({b ml_stubs} "{i OCaml code}")
+
+The {b ml_stubs} binding contains additional OCaml code to compile into the bindings.
+If bindomando is unable to handle a function properly, you can include custom bindings
+using techniques from the {{:https://ocaml.org/manual/intfc.html}Interfacing C with OCaml}
+section of the OCaml manual.
+
+-->
+%}
+
+{2 Extensions}
+
+Extensions provide access to standard C or Posix types which are not included in the base
+ctypes module. Enable an extension by including its name in the configuration file using the
+extensions key.
+
+  (extensions {i extension-name }... )
+
+{3 Posix Types}
+
+The extension [posix-types] includes the types from the {!Posix_types} module.
+
+{@sexp[
+  (extension posix-types)
+]}
+  
+{3 Posix Time}
+
+The extension [posix-time2] includes the functor {!Posix_time2_types.Def} in the
+current package's [Type_description.Types] functor.
+
+{@sexp[
+  (extension posix-time2)
+]}
+
+{3 Stdio.h}
+
+The extension [stdio] includes types and constants from the [stdio.h] header. The
+types and values are available in the {!module-Bindomando_types.Stdio} module.
+
+{@sexp[
+  (extension stdio)
+]}
+
+{3 Stdint.h}
+
+The extension [stdint] includes types and constants from the [stdint.h] header which
+are not included in the Ctypes module. The types and values are available in the
+{!module-Bindomando_types.Stdint} module.
+
+{@sexp[
+  (extension stdint)
+]}
+
+{3 Wchar.h}
+
+The extension [wchar] includes types and constants from the [wchar.h] header. The
+types and values are available in the {!module-Bindomando_types.Wchar} module.
+
+{@sexp[
+  (extension wchar)
+]}

@@ -1,0 +1,4 @@
+(foreign_library
+ (archive_name scalar_example)
+ (language c)
+ (names scalar_example))

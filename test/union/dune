@@ -1,0 +1,3 @@
+(test
+ (name union_example_test)
+ (libraries union_example alcotest))

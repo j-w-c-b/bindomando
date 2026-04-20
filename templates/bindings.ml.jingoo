@@ -1,0 +1,301 @@
+ [@@@warning "-33"]
+
+{%-
+  set globals = namespace (
+    declared_types = [],
+    declared_sigs = [],
+    open_lwt =  false
+  )
+-%}
+{%- for ext in config.extensions -%}
+{%- switch ext -%}
+  {%- case "posix-types" %}
+open Posix_types
+  {%- case "wchar" || "stdint" || "stdio" || "setjmp" %}
+open Bindomando_types.{{title(ext)}}
+{%- endswitch -%}
+{%- endfor %}
+
+{%- for concurrency in config.concurrency_policies -%}
+  {%- if concurrency == "lwt_jobs" || concurrency == "lwt_preemptive" -%}
+    {%- set globals.open_lwt = true -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if globals.open_lwt %}
+open Lwt
+{%- endif -%}
+
+{%%}
+open Ctypes
+
+(**/**)
+module Bindomando_C = Bindomando_C
+(**/**)
+
+open (struct module F = Ctypes end)
+
+{%- for dep in config.module_dependencies %}
+open {{dep}}
+{%- endfor %}
+
+{%- for ext in config.extensions -%}
+{%- switch ext -%}
+  {%- case "posix-time2" %}
+module Tm = Bindomando_C.Types.Tm
+module Timespec = Bindomando_C.Types.Timespec
+module Timeval = Bindomando_C.Types.Timeval
+{%- endswitch -%}
+{%- endfor %}
+
+open Bindomando_C.Types
+
+{% for name, model in types -%}
+  {%- if not (model.skip) -%}
+  {%- switch model.MODEL_TYPE -%}
+  {%- case "Struct" || "Union" -%}
+  {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+  {%- set typed_t = model.typedef ? "t" : (model.MODEL_TYPE == "Struct" ? "t structure" : "t union") %}
+
+  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
+  {%- if model.docs %}
+      {{model.docs}}
+  {%- endif %}
+  *)
+  module {{model.module}} = struct
+    type t = {{model.module}}.t
+    let t : {{typed_t}} typ = {{model.module}}.t
+
+    module Field_types = struct
+    {%- for f in model.fields -%}
+      {%- set ftype = get_type(f.type_id) -%}
+      {%- if ftype && ftype.agg_id == model.id && not ftype.skip -%}
+        {%- if ftype.MODEL_TYPE == "Function_pointer" %}
+      module {{f.module}} = struct
+        type f = {{ftype.fn_type}}
+        let f : f fn = {{ftype.fn_type_value}}
+
+        type t = f Ctypes.static_funptr
+        let t : t typ = F.static_funptr f
+      end
+        {%- elif ftype.MODEL_TYPE != "Array" %}
+      module {{f.module}} = struct
+        include {{ftype.module}} (** @inline *)
+      end
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor %}
+    end
+
+    {%- if model.fields != [] %}
+    module Fields = struct
+      include {{model.module}}.Fields (** @inline *)
+    end
+    {{field_accessors(model)}}
+
+    {%- endif -%}
+    {%- endif %}
+  end
+  {%- case "Enum" %}
+  {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+  {%- set locals = namespace(v=[], c=[], e=[]) %}
+
+  {%- if model.typedef && (!exists(eq(model.typedef), globals.declared_types)) -%}
+      {%- set globals.declared_types = globals.declared_types + [model.typedef] -%}
+  {%- endif %}
+
+  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
+  {%- if model.docs %}
+  {{model.docs}}
+  {%- endif %}
+  *)
+  module {{model.module}} = struct
+    include {{model.module}}
+  end
+  {%- endif %}
+  {%- case "Typedef" -%}
+  {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+  {%- set target = get_type(model.type_id) %}
+
+  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
+  {%- if model.docs %}
+  {{model.docs}}
+  {%- endif %}
+  *)
+  module {{model.module}} = struct
+    include {{model.module}} (** @inline *)
+
+    {%- if target.fields && not target.skip %}
+
+    module Field_types = {{target.module}}.Field_types
+    module Fields = {{target.module}}.Fields
+
+    {{field_accessors(target)}}
+    {%- endif %}
+  end
+  {%- endif %}
+
+  {%- case "Pointer" -%}
+  {%- if (!exists(eq(model.id), globals.declared_types)) && !model.agg_id -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+
+  module {{model.module}} = struct
+    include {{model.module}}
+    (** @inline *)
+  end
+  {%- if model.docs %}
+  (** {{model.docs}} *)
+  {%- endif -%}
+  {%- endif -%}
+
+  {%- case "Function_pointer" -%}
+  {%- if (!exists(eq(model.id), globals.declared_types)) && !model.agg_id -%}
+  {%- set globals.declared_types = globals.declared_types + [model.id] %}
+
+  module {{model.module}} = struct
+    include {{model.module}}
+    (** @inline *)
+
+    module Ptr = (val Foreign.dynamic_funptr ~runtime_lock:false ~thread_registration:true f)
+  end
+  {%- if model.docs %}
+  (** {{model.docs}} *)
+  {%- endif -%}
+  {%- endif -%}
+  {%- endswitch -%}
+  {%- endif %}
+  {%- endfor %}
+
+{%- for name, model in declarations -%}
+  {%- if model.MODEL_TYPE == "Function" && model.parameters != [] %}
+
+module Function_{{name}} = struct
+  {%- for pname, pid in model.parameters -%}
+    {%- set ptype = get_type(pid) -%}
+    {%- if ptype != null && not ptype.skip %}
+  module {{title(pname)}} = {{ptype.module}}
+    {%- endif -%}
+  {%- endfor %}
+end
+  {%- endif -%}
+{%- endfor -%}
+
+{%- for concurrency in config.concurrency_policies -%}
+  {%- for errno_policy in config.errno_policies %}
+open Bindomando_C.Functions_{{concurrency}}_{{errno_policy}}
+  {%- endfor -%}
+{%- endfor -%}
+
+{%- for name, model in declarations -%}
+  {%- if model.MODEL_TYPE == "Function" -%}
+{%%}
+
+let {{model.name}}
+    {%- for p, ptype in model.parameters -%}
+      {%%} {{p}}
+    {%- endfor -%}
+    {%%} =
+    {%- if (model.concurrency_policy == "lwt_jobs" || model.concurrency_policy  == "lwt_preemptive")
+          && model.errno_policy == "return_errno" -%}
+    Lwt.bind
+    {%- endif -%}
+    ({{model.name}} 
+      {%- for p, ptype in model.parameters -%}
+        {%%} {{p}}
+      {%- endfor -%}
+    )
+    {%- if model.concurrency_policy == "lwt_jobs" || model.concurrency_policy  == "lwt_preemptive" -%}
+    .lwt
+      {%- if model.errno_policy == "return_errno" -%}
+      {%%} (fun (res, errno) -> Lwt.return (res, (Signed.SInt.to_int errno)))
+      {%- endif -%}
+    {%- else if model.errno_policy == "return_errno" -%}
+    {%%} |> (fun (res, errno) -> (res, (Signed.SInt.to_int errno)))
+    {%- endif -%}
+    {%- if model.definition -%}{# for varargs wrappers#}
+{%%}
+{{model.definition}}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%%}
+include Bindomando_C.Constants
+
+  {%- for name, model in declarations -%}
+  {%- if model.MODEL_TYPE == "Constant" %}
+
+  let {{model.name}} = !@ {{model.name}}
+  {%- if model.docs %}
+  (** {{model.docs}}
+  *)
+  {%- endif -%}
+  {%- endif -%}
+  {%- endfor -%}
+
+  {%- for name, model in types -%}
+    {%- if model.MODEL_TYPE == "Enum" && not model.skip -%}
+      {%- for e in model.enumeration %}
+
+  let {{e.name}} = Bindomando_C.Types.{{model.module}}.Enumerations.{{e.name}}
+        {%- if e.docs %}
+  (** {{e.docs}} *)
+        {%- else %}
+  (** Enumeration value [{{e.c_name}}] *)
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor %}
+
+{%- macro field_accessors(model, typedef=false) %}
+    {%- set locals = namespace(settable_params = [], pointer_params = [])-%}
+    {%- for f in model.fields -%}
+      {%- if not f.bits -%}
+        {%- set locals.settable_params = locals.settable_params + [f] -%}
+      {%- endif -%}
+      {%- if f.is_pointer -%}
+        {%- set locals.pointer_params = locals.pointer_params + [f] -%}
+      {%- endif -%}
+    {%- endfor %}
+
+    let make
+    {%- if locals.settable_params != [] -%}
+      {%- for p in locals.settable_params -%}
+      {%%} {{p.name}}
+      {%- endfor -%}
+    {%- else -%}
+    {%%} ()
+    {%- endif -%}
+    {%%} = 
+      let this = make t in
+    {%- for f in locals.settable_params %}
+      setf this Fields.{{f.name}} {{f.name}};
+    {%- endfor -%}
+    {%- if locals.pointer_params != [] %}
+        {%- for f in locals.pointer_params %}
+      (* FIXME: keep pointer "{{f.name}}" alive until replaced *)
+        {%- endfor -%}
+    {%- endif %}
+      this
+
+    module Get = struct
+      {%- for f in locals.settable_params %}
+
+      let {{f.name}} this = getf this Fields.{{f.name}}
+      {%- endfor %}
+    end
+
+    module Set = struct
+      {%- for f in locals.settable_params %}
+
+      let {{f.name}} this value =
+        {%- if f.is_pointer %}
+        (* FIXME: keep this pointer alive until replaced *)
+        {%- endif %}
+        setf this Fields.{{f.name}} value
+      {%- endfor %}
+    end
+{%- endmacro -%}

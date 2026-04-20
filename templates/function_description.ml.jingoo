@@ -1,0 +1,44 @@
+[@@@warning "-33"]
+
+
+open Types_generated
+{%- for dep in config.module_dependencies %}
+open {{dep}}
+{%- endfor %}
+
+{%- for ext in config.extensions %}
+  {%- if ext == "posix-types" %}
+open Posix_types
+  {%- elif ext != "posix-time2" %}
+open Bindomando_types.{{title(ext)}}
+  {%- endif -%}
+{%- endfor %}
+open Ctypes
+open Stubs
+
+(* concurrency_policy = {{concurrency_policy}} *)
+(* errno_policy = {{errno_policy}} *)
+
+module Functions (Foreign : Ctypes.FOREIGN) = struct
+{%- if concurrency_policy == "lwt_preemptive" || concurrency_policy == "lwt_jobs" %}
+  open Lwt
+{%- endif %}
+
+  module F = struct
+    include Foreign
+    let ptr = Ctypes.ptr
+    let static_funptr = Ctypes.static_funptr
+  end
+
+  open F
+  {% for name, model in declarations -%}
+  {%- if not (model.skip_type) -%}
+  {%- if model.MODEL_TYPE == "Function"
+      and model.concurrency_policy == concurrency_policy
+      and model.errno_policy == errno_policy %}
+
+  let {{model.name}} = foreign "{{name}}" ({{model.type_value}})
+  {%- endif -%}
+  {%- endif -%}
+  {%- endfor %}
+end

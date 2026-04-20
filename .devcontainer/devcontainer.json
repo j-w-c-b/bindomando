@@ -1,0 +1,25 @@
+{
+  "name": "Bindomando",
+  "image": "mcr.microsoft.com/devcontainers/base:1-ubuntu22.04",
+  "features": {
+    "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
+      "packages": "pkg-config,libpcre3-dev,libffi-dev"
+    },
+    "ghcr.io/devcontainers-extra/features/ocaml-opam:1": {
+      "version": "5.3.0",
+      "additionalPackages": "merlin dune odig ctypes-foreign camelsnakekebab cmdliner fmt jingoo dune-site uri"
+    }
+  },
+  "remoteEnv": {
+    "DUNE_BUILD_DIR": "_build_devcontainer"
+  },
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/rocker-org/devcontainer-features/apt-packages",
+    "ghcr.io/devcontainers-extra/features/ocaml-opam"
+  ],
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": { "label": "desktop" }
+  },
+  "appPort": ["6080:6080"]
+}

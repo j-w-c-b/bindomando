@@ -1,0 +1,76 @@
+{0 Bindomando: Function Bindings}
+
+{1 {{!page-intro}Introduction}}
+{1 {{!page-quickstart}Quickstart}}
+{1 {{!page-type_bindings}Type Bindings}}
+
+{1 Function Bindings}
+
+Bindomando generates function stubs for functions declared in the header files.
+
+{2 Naming conventions}
+
+Function names converted from CamelCase to snake_case, and if the function name
+is an OCaml keyword, the name has an underscore appended to it.
+
+{2 Concurrency Policies}
+
+Bindomando supports all concurrency types provided by ctypes:
+
+- sequential
+- unlocked
+- lwt_jobs
+- lwt_preemptive
+
+Bindomando generates sequential bindings by default. To use one of the other
+policy, add an expression which matches the function name for the concurrency mode
+in the configuration file.
+
+When the {b lwt_jobs} or {b lwt_preemptive} concurrency policy is used for a function,
+the return value [return_value] is transformed to [return_value Lwt.t] promise.
+
+{2 Errno Policies}
+
+Bindomando supports all errno types provided by ctypes:
+
+- ignore_errno
+- return_errno
+
+Bindomando generates bindings which ignore errno by default. To use the {b return_errno}
+policy, add an expression which matches the function name for the errno policy in the
+configuration file.
+
+When the {b return_errno} errno policy is used for a function, the return value
+[return_value] is transformed into a tuple [(original_return_value,
+errno_value)]. The errno value is returned as an [int].
+
+{2 Combining Policies}
+
+When bindomando creates a function binding with the {b lwt_jobs} or {b lwt_preemptive} concurrency
+policy {i and} the {b return_errno} errno policies, the return value [return_value] is transformed
+to [(return_value, errno_value) Lwt.t].
+
+{2 Function parameters}
+
+Function parameters are automatically mapped from OCaml types to to C types.
+Currently, character pointers are {b not} assumed to be strings.
+
+{3 Variadic functions}
+
+Functions with variadic parameters {i and} a format attribute with the archetype [printf] or
+[__printf__] will be transformed so that the format is handled using OCaml [Format] module.
+The public function signature will reflect the transformation. Formatting will be done with
+OCaml and the format and variadic parameter are replaced with the strings ["%s"] and the
+output of [Format.kasprintf] respectively.
+
+{3 Arrays}
+
+Functions with an array type parameter are automatically decayed to a pointer parameter.
+
+{2 Function return types}
+
+Bindomando function bindings return the OCaml ctypes bindings for the
+respective types. Bindomando transforms these as described in the concurrency
+and errno policies sections of this page.
+
+{1 {{!page-configuration}Configuration}}

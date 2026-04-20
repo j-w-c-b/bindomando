@@ -1,0 +1,30 @@
+#! /bin/sh
+
+cd $(dirname $0)/..
+
+nflag=
+
+while getopts n name; do
+  case $name in
+    n) nflag=1;;
+    ?) printf "Usage $0 [-n]"
+       exit 1;
+  esac
+done
+shift $(( $OPTIND - 1 ))
+
+export DUNE_BUILD_DIR="${DUNE_BUILD_DIR:-_build}" 
+
+dune build vendored
+
+if [ "$nflag" != 1 ]; then
+  bindomando="dune exec --verbose -- bin/main.exe"
+else
+  bindomando="bindomando"
+fi
+
+$bindomando \
+  treesitter_sys/treesitter_sys.sexp \
+  -o treesitter_sys \
+  -d build_dir=${DUNE_BUILD_DIR} \
+  -d context_name=default

@@ -1,0 +1,847 @@
+{
+  "declarations": {
+  "anonymous_union_typedef":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Anonymous_union_typedef.t",
+      "type_value": "Anonymous_union_typedef.t",
+      "type_id": 23
+    },
+  "tag_declared_then_tyedpef_then_fields_typedef":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Tag_declared_then_tyedpef_then_fields_typedef.t",
+      "type_value": "Tag_declared_then_tyedpef_then_fields_typedef.t",
+      "type_id": 30
+    },
+  "tagged_with_typedef_typedef":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Tagged_with_typedef_typedef.t",
+      "type_value": "Tagged_with_typedef_typedef.t",
+      "type_id": 25
+    },
+  "then_typedefed":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Then_typedefed.t",
+      "type_value": "Then_typedefed.t",
+      "type_id": 27
+    },
+  "union_tag_declared_then_typedef_then_fields":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tag_declared_then_typedef_then_fields",
+      "type_id": 28
+    },
+  "union_tag_no_fields":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tag_no_fields",
+      "type_id": 1
+    },
+  "union_tag_predeclared_with_fields":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tag_predeclared_with_fields",
+      "type_id": 2
+    },
+  "union_tagged_with_everything":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tagged_with_everything",
+      "type_id": 16
+    },
+  "union_tagged_with_fields":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tagged_with_fields",
+      "type_id": 4
+    },
+  "union_tagged_with_inline_enum_field":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tagged_with_inline_enum_field",
+      "type_id": 7
+    },
+  "union_tagged_with_inline_fn_ptr":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tagged_with_inline_fn_ptr",
+      "type_id": 9
+    },
+  "union_tagged_with_inline_union":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tagged_with_inline_union",
+      "type_id": 13
+    },
+  "union_tagged_with_tagged_field":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tagged_with_tagged_field",
+      "type_id": 5
+    },
+  "union_tagged_with_typedef_predeclared":
+    {
+      "MODEL_TYPE": "Union",
+      "tag": "tagged_with_typedef_predeclared",
+      "type_id": 26
+    }
+},
+  "types": {
+  "1":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 1,
+      "tag": "tag_no_fields",
+      "skip": false,
+      "name": "union_tag_no_fields",
+      "typedef": null,
+      "type": "Union_tag_no_fields.t union",
+      "type_value": "Union_tag_no_fields.t",
+      "module": "Union_tag_no_fields",
+      "text": "",
+      "fields": [
+                  
+                ],
+      "dependencies": [
+                        1
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "2":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 2,
+      "tag": "tag_predeclared_with_fields",
+      "skip": false,
+      "name": "union_tag_predeclared_with_fields",
+      "typedef": null,
+      "type": "Union_tag_predeclared_with_fields.t union",
+      "type_value": "Union_tag_predeclared_with_fields.t",
+      "module": "Union_tag_predeclared_with_fields",
+      "text": "{\n    int field;\n}",
+      "fields":
+        [
+          {
+            "c_name": "field",
+            "name": "field",
+            "type": "int",
+            "type_id": 3,
+            "bits": null,
+            "type_value": "int",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        2
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "3":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 3,
+      "c_name": "int",
+      "name": "int",
+      "type": "int",
+      "type_value": "int",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "4":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 4,
+      "tag": "tagged_with_fields",
+      "skip": false,
+      "name": "union_tagged_with_fields",
+      "typedef": null,
+      "type": "Union_tagged_with_fields.t union",
+      "type_value": "Union_tagged_with_fields.t",
+      "module": "Union_tagged_with_fields",
+      "text": "{\n    int field;\n}",
+      "fields":
+        [
+          {
+            "c_name": "field",
+            "name": "field",
+            "type": "int",
+            "type_id": 3,
+            "bits": null,
+            "type_value": "int",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        4
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "5":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 5,
+      "tag": "tagged_with_tagged_field",
+      "skip": false,
+      "name": "union_tagged_with_tagged_field",
+      "typedef": null,
+      "type": "Union_tagged_with_tagged_field.t union",
+      "type_value": "Union_tagged_with_tagged_field.t",
+      "module": "Union_tagged_with_tagged_field",
+      "text": "{\n    union tagged_with_tagged_field *ptr;\n}",
+      "fields":
+        [
+          {
+            "c_name": "ptr",
+            "name": "ptr",
+            "type": "Union_tagged_with_tagged_field.t union ptr",
+            "type_id": 6,
+            "bits": null,
+            "type_value": "F.ptr (t)",
+            "is_pointer": true,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        5
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "7":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 7,
+      "tag": "tagged_with_inline_enum_field",
+      "skip": false,
+      "name": "union_tagged_with_inline_enum_field",
+      "typedef": null,
+      "type": "Union_tagged_with_inline_enum_field.t union",
+      "type_value": "Union_tagged_with_inline_enum_field.t",
+      "module": "Union_tagged_with_inline_enum_field",
+      "text": "{\n    enum { big, small } size;\n}",
+      "fields":
+        [
+          {
+            "c_name": "size",
+            "name": "size",
+            "type": "M___bindomando_enum_8.t",
+            "type_id": 8,
+            "bits": null,
+            "type_value": "M___bindomando_enum_8.t",
+            "is_pointer": false,
+            "module": "Size",
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        7
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "8":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 8,
+      "c_name": "__bindomando_enum_8",
+      "name": "__bindomando_enum_8",
+      "skip": false,
+      "typedef": null,
+      "tag": null,
+      "type": "M___bindomando_enum_8.t",
+      "module": "M___bindomando_enum_8",
+      "type_value": "M___bindomando_enum_8.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "enumeration":
+        [
+          {
+            "c_name": "big",
+            "variant_name": "Big",
+            "name": "big",
+            "docs": null
+          },
+          {
+            "c_name": "small",
+            "variant_name": "Small",
+            "name": "small",
+            "docs": null
+          }
+        ],
+      "flag_enum": false,
+      "deprecated": null,
+      "dependencies": [
+                        3,
+                        8
+                      ],
+      "docs": null,
+      "text": "{ big, small }",
+      "is_typedef": false,
+      "agg_id": 7
+    },
+  "9":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 9,
+      "tag": "tagged_with_inline_fn_ptr",
+      "skip": false,
+      "name": "union_tagged_with_inline_fn_ptr",
+      "typedef": null,
+      "type": "Union_tagged_with_inline_fn_ptr.t union",
+      "type_value": "Union_tagged_with_inline_fn_ptr.t",
+      "module": "Union_tagged_with_inline_fn_ptr",
+      "text": "{\n    int (*fun)(union tagged_with_inline_fn_ptr *arg);\n}",
+      "fields":
+        [
+          {
+            "c_name": "fun",
+            "name": "fun_",
+            "type": "Function_pointer_12.t",
+            "type_id": 12,
+            "bits": null,
+            "type_value": "Function_pointer_12.t",
+            "is_pointer": true,
+            "module": "Fun",
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        9
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "13":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 13,
+      "tag": "tagged_with_inline_union",
+      "skip": false,
+      "name": "union_tagged_with_inline_union",
+      "typedef": null,
+      "type": "Union_tagged_with_inline_union.t union",
+      "type_value": "Union_tagged_with_inline_union.t",
+      "module": "Union_tagged_with_inline_union",
+      "text":
+        "{\n    union {\n        int array[2];\n    } nested_with_array;\n}",
+      "fields":
+        [
+          {
+            "c_name": "nested_with_array",
+            "name": "nested_with_array",
+            "type": "M___bindomando_union_14.t union",
+            "type_id": 14,
+            "bits": null,
+            "type_value": "M___bindomando_union_14.t",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        13
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "14":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 14,
+      "tag": null,
+      "skip": false,
+      "name": "__bindomando_union_14",
+      "typedef": null,
+      "type": "M___bindomando_union_14.t union",
+      "type_value": "M___bindomando_union_14.t",
+      "module": "M___bindomando_union_14",
+      "text": "{\n        int array[2];\n    }",
+      "fields":
+        [
+          {
+            "c_name": "array",
+            "name": "array",
+            "type": "int carray",
+            "type_id": 15,
+            "bits": null,
+            "type_value": "array 2 (int)",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        3,
+                        14,
+                        15
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "16":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 16,
+      "tag": "tagged_with_everything",
+      "skip": false,
+      "name": "union_tagged_with_everything",
+      "typedef": null,
+      "type": "Union_tagged_with_everything.t union",
+      "type_value": "Union_tagged_with_everything.t",
+      "module": "Union_tagged_with_everything",
+      "text":
+        "{\n    int field;\n    enum { big2, small2 } size;\n    int (*fun)(union tagged_with_inline_fn_ptr *arg);\n    union {\n        int array[2];\n    } nested_with_array;\n    union tagged_with_inline_union nested_by_tag;\n}",
+      "fields":
+        [
+          {
+            "c_name": "field",
+            "name": "field",
+            "type": "int",
+            "type_id": 3,
+            "bits": null,
+            "type_value": "int",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          },
+          {
+            "c_name": "size",
+            "name": "size",
+            "type": "M___bindomando_enum_17.t",
+            "type_id": 17,
+            "bits": null,
+            "type_value": "M___bindomando_enum_17.t",
+            "is_pointer": false,
+            "module": "Size",
+            "docs": null
+          },
+          {
+            "c_name": "fun",
+            "name": "fun_",
+            "type": "Function_pointer_20.t",
+            "type_id": 20,
+            "bits": null,
+            "type_value": "Function_pointer_20.t",
+            "is_pointer": true,
+            "module": "Fun",
+            "docs": null
+          },
+          {
+            "c_name": "nested_with_array",
+            "name": "nested_with_array",
+            "type": "M___bindomando_union_21.t union",
+            "type_id": 21,
+            "bits": null,
+            "type_value": "M___bindomando_union_21.t",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          },
+          {
+            "c_name": "nested_by_tag",
+            "name": "nested_by_tag",
+            "type": "Union_tagged_with_inline_union.t union",
+            "type_id": 13,
+            "bits": null,
+            "type_value": "Union_tagged_with_inline_union.t",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        16
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "17":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 17,
+      "c_name": "__bindomando_enum_17",
+      "name": "__bindomando_enum_17",
+      "skip": false,
+      "typedef": null,
+      "tag": null,
+      "type": "M___bindomando_enum_17.t",
+      "module": "M___bindomando_enum_17",
+      "type_value": "M___bindomando_enum_17.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "enumeration":
+        [
+          {
+            "c_name": "big2",
+            "variant_name": "Big2",
+            "name": "big2",
+            "docs": null
+          },
+          {
+            "c_name": "small2",
+            "variant_name": "Small2",
+            "name": "small2",
+            "docs": null
+          }
+        ],
+      "flag_enum": false,
+      "deprecated": null,
+      "dependencies": [
+                        3,
+                        17
+                      ],
+      "docs": null,
+      "text": "{ big2, small2 }",
+      "is_typedef": false,
+      "agg_id": 16
+    },
+  "21":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 21,
+      "tag": null,
+      "skip": false,
+      "name": "__bindomando_union_21",
+      "typedef": null,
+      "type": "M___bindomando_union_21.t union",
+      "type_value": "M___bindomando_union_21.t",
+      "module": "M___bindomando_union_21",
+      "text": "{\n        int array[2];\n    }",
+      "fields":
+        [
+          {
+            "c_name": "array",
+            "name": "array",
+            "type": "int carray",
+            "type_id": 15,
+            "bits": null,
+            "type_value": "array 2 (int)",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        3,
+                        15,
+                        21
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "24":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 24,
+      "tag": "tagged_with_typedef_tag",
+      "skip": false,
+      "name": "union_tagged_with_typedef_tag",
+      "typedef": null,
+      "type": "Union_tagged_with_typedef_tag.t union",
+      "type_value": "Union_tagged_with_typedef_tag.t",
+      "module": "Union_tagged_with_typedef_tag",
+      "text": "{\n    int field;\n}",
+      "fields":
+        [
+          {
+            "c_name": "field",
+            "name": "field",
+            "type": "int",
+            "type_id": 3,
+            "bits": null,
+            "type_value": "int",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        25
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "26":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 26,
+      "tag": "tagged_with_typedef_predeclared",
+      "skip": false,
+      "name": "union_tagged_with_typedef_predeclared",
+      "typedef": null,
+      "type": "Union_tagged_with_typedef_predeclared.t union",
+      "type_value": "Union_tagged_with_typedef_predeclared.t",
+      "module": "Union_tagged_with_typedef_predeclared",
+      "text": "{\n    int field;\n}",
+      "fields":
+        [
+          {
+            "c_name": "field",
+            "name": "field",
+            "type": "int",
+            "type_id": 3,
+            "bits": null,
+            "type_value": "int",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        27
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "28":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 28,
+      "tag": "tag_declared_then_typedef_then_fields",
+      "skip": false,
+      "name": "union_tag_declared_then_typedef_then_fields",
+      "typedef": null,
+      "type": "Union_tag_declared_then_typedef_then_fields.t union",
+      "type_value": "Union_tag_declared_then_typedef_then_fields.t",
+      "module": "Union_tag_declared_then_typedef_then_fields",
+      "text": "{\n    int field;\n}",
+      "fields":
+        [
+          {
+            "c_name": "field",
+            "name": "field",
+            "type": "int",
+            "type_id": 3,
+            "bits": null,
+            "type_value": "int",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        28
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "29":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 29,
+      "tag": "tag_declared_then_tyedpef_then_fields",
+      "skip": false,
+      "name": "union_tag_declared_then_tyedpef_then_fields",
+      "typedef": null,
+      "type": "Union_tag_declared_then_tyedpef_then_fields.t union",
+      "type_value": "Union_tag_declared_then_tyedpef_then_fields.t",
+      "module": "Union_tag_declared_then_tyedpef_then_fields",
+      "text": "",
+      "fields": [
+                  
+                ],
+      "dependencies": [
+                        30
+                      ],
+      "docs": null,
+      "is_typedef": false
+    },
+  "15":
+    {
+      "MODEL_TYPE": "Array",
+      "type": "int carray",
+      "module": "Array_15",
+      "size": 2,
+      "type_id": 3,
+      "type_value": "array 2 (int)",
+      "dependencies": [
+                        3,
+                        15
+                      ]
+    },
+  "23":
+    {
+      "MODEL_TYPE": "Union",
+      "id": 22,
+      "tag": null,
+      "skip": false,
+      "name": "anonymous_union_typedef",
+      "typedef": 23,
+      "type": "M___bindomando_union_22.t union",
+      "type_value": "M___bindomando_union_22.t",
+      "module": "Anonymous_union_typedef",
+      "text": "{\n    int field;\n}",
+      "fields":
+        [
+          {
+            "c_name": "field",
+            "name": "field",
+            "type": "int",
+            "type_id": 3,
+            "bits": null,
+            "type_value": "int",
+            "is_pointer": false,
+            "module": null,
+            "docs": null
+          }
+        ],
+      "dependencies": [
+                        3,
+                        23
+                      ],
+      "docs": null,
+      "is_typedef": true
+    },
+  "25":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 25,
+      "module": "Tagged_with_typedef_typedef",
+      "name": "tagged_with_typedef_typedef",
+      "c_name": "tagged_with_typedef_typedef",
+      "skip": false,
+      "type": "Tagged_with_typedef_typedef.t",
+      "type_value": "Tagged_with_typedef_typedef.t",
+      "type_id": 24,
+      "dependencies": [
+                        25
+                      ],
+      "docs": null,
+      "final_type_id": 24,
+      "is_typedef": true
+    },
+  "27":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 27,
+      "module": "Then_typedefed",
+      "name": "then_typedefed",
+      "c_name": "then_typedefed",
+      "skip": false,
+      "type": "Then_typedefed.t",
+      "type_value": "Then_typedefed.t",
+      "type_id": 26,
+      "dependencies": [
+                        27
+                      ],
+      "docs": null,
+      "final_type_id": 26,
+      "is_typedef": true
+    },
+  "30":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 30,
+      "module": "Tag_declared_then_tyedpef_then_fields_typedef",
+      "name": "tag_declared_then_tyedpef_then_fields_typedef",
+      "c_name": "tag_declared_then_tyedpef_then_fields_typedef",
+      "skip": false,
+      "type": "Tag_declared_then_tyedpef_then_fields_typedef.t",
+      "type_value": "Tag_declared_then_tyedpef_then_fields_typedef.t",
+      "type_id": 29,
+      "dependencies": [
+                        30
+                      ],
+      "docs": null,
+      "final_type_id": 29,
+      "is_typedef": true
+    },
+  "11":
+    {
+      "MODEL_TYPE": "Function_type",
+      "id": 11,
+      "module": "Function_type_11",
+      "filename": "../lib/union_example.h",
+      "type": "Union_tagged_with_inline_fn_ptr.t union ptr -> int",
+      "type_value":
+        "F.ptr (Union_tagged_with_inline_fn_ptr.t) @-> returning (int)",
+      "skip": false,
+      "dependencies": [
+                        3,
+                        9,
+                        10,
+                        11
+                      ],
+      "agg_id": 9
+    },
+  "19":
+    {
+      "MODEL_TYPE": "Function_type",
+      "id": 19,
+      "module": "Function_type_19",
+      "filename": "../lib/union_example.h",
+      "type": "Union_tagged_with_inline_fn_ptr.t union ptr -> int",
+      "type_value":
+        "F.ptr (Union_tagged_with_inline_fn_ptr.t) @-> returning (int)",
+      "skip": false,
+      "dependencies": [
+                        3,
+                        9,
+                        18,
+                        19
+                      ],
+      "agg_id": 16
+    },
+  "12":
+    {
+      "MODEL_TYPE": "Function_pointer",
+      "id": 12,
+      "type_id": 11,
+      "module": "Function_pointer_12",
+      "type": "Function_pointer_12.t Ctypes.static_funptr",
+      "type_value": "F.static_funptr Function_pointer_12.t",
+      "fn_type": "Union_tagged_with_inline_fn_ptr.t union ptr -> int",
+      "fn_type_value":
+        "F.ptr (Union_tagged_with_inline_fn_ptr.t) @-> returning (int)",
+      "skip": false,
+      "dependencies": [
+                        3,
+                        9,
+                        10,
+                        11,
+                        12
+                      ],
+      "parameters": {
+                      "arg": 10
+                    },
+      "agg_id": 9
+    },
+  "20":
+    {
+      "MODEL_TYPE": "Function_pointer",
+      "id": 20,
+      "type_id": 19,
+      "module": "Function_pointer_20",
+      "type": "Function_pointer_20.t Ctypes.static_funptr",
+      "type_value": "F.static_funptr Function_pointer_20.t",
+      "fn_type": "Union_tagged_with_inline_fn_ptr.t union ptr -> int",
+      "fn_type_value":
+        "F.ptr (Union_tagged_with_inline_fn_ptr.t) @-> returning (int)",
+      "skip": false,
+      "dependencies": [
+                        3,
+                        9,
+                        18,
+                        19,
+                        20
+                      ],
+      "parameters": {
+                      "arg": 18
+                    },
+      "agg_id": 16
+    }
+}
+}

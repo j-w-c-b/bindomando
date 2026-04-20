@@ -1,0 +1,3 @@
+(test
+ (name function_example_test)
+ (libraries function_example alcotest))

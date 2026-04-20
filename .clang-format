@@ -1,0 +1,14 @@
+BasedOnStyle: llvm
+IndentWidth: 4
+AlignEscapedNewlines: DontAlign
+AllowShortFunctionsOnASingleLine: None
+KeepEmptyLinesAtTheStartOfBlocks: false
+BreakBeforeBraces: WebKit
+BreakBeforeBinaryOperators: NonAssignment
+BreakAfterReturnType: Automatic
+AlignAfterOpenBracket: BlockIndent
+BinPackArguments: false
+BinPackParameters: false
+ColumnLimit: 90
+Cpp11BracedListStyle: true
+AllowShortBlocksOnASingleLine: Always

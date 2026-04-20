@@ -1,0 +1,4 @@
+{
+  "declarations": {{format(declarations)}},
+  "types": {{format(types)}}
+}

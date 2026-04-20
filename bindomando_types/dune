@@ -1,0 +1,32 @@
+(rule
+ (targets wchar.ml)
+ (deps
+  (:gen generator/wchar_h_types.exe))
+ (action
+  (run %{gen} -o %{targets})))
+
+(rule
+ (targets stdint.ml)
+ (deps
+  (:gen generator/stdint_types.exe))
+ (action
+  (run %{gen} -o %{targets})))
+
+(rule
+ (targets stdio.ml)
+ (deps
+  (:gen generator/stdio_types.exe))
+ (action
+  (run %{gen} -o %{targets})))
+
+(rule
+ (targets setjmp.ml)
+ (deps
+  (:gen generator/setjmp_types.exe))
+ (action
+  (run %{gen} -o %{targets})))
+
+(library
+ (name bindomando_types)
+ (public_name bindomando)
+ (libraries ctypes))

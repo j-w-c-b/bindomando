@@ -1,0 +1,162 @@
+{%- set globals = namespace(
+  library_lwt = false
+  )
+-%}
+(rule
+ (targets c_flags.sexp)
+ (action
+  (with-stdout-to
+   %{targets}
+   (progn
+    (echo "(")
+{%- if config.pkgconfig %}
+    (run "pkg-config" "--cflags" {{join(" ", config.pkgconfig)}})
+{%- endif %}
+    (echo ")"))))
+{%- if config.deps %}
+    (deps
+  {%- for d in config.deps %}
+      (file {{d}}){{loop.last ? ")" : ""}}
+  {%- endfor -%}
+{%- endif -%}
+    )
+
+(rule
+ (targets ld_flags.sexp)
+ (action
+  (with-stdout-to
+   %{targets}
+   (progn
+    (echo "(")
+{%- if config.pkgconfig %}
+    (run "pkg-config" "--libs-only-L" {{join(" ", config.pkgconfig)}})
+{% endif -%}
+{%- if config.lib_dirs -%}
+    {%- for d in config.lib_dirs %}
+      (echo "-L{{d}}\n")
+    {%- endfor -%}
+{%- endif %}
+    (echo "-I")
+    (run "ocamlfind" "printconf" "stdlib")
+    (echo ")"))))
+{%- if config.deps %}
+    (deps
+  {%- for d in config.deps %}
+      (file {{d}}){{loop.last ? ")" : ""}}
+  {%- endfor -%}
+{%- endif -%}
+  )
+
+(rule
+ (targets lib_flags.sexp)
+ (action
+  (with-stdout-to
+   %{targets}
+   (progn
+    (echo "(")
+{%- if config.pkgconfig %}
+    (run "pkg-config" "--libs-only-l" {{join(" ", config.pkgconfig)}})
+{% endif -%}
+    (echo "-I")
+    (run "ocamlfind" "printconf" "stdlib")
+    (echo ")"))))
+{%- if config.deps %}
+    (deps
+  {%- for d in config.deps %}
+      (file {{d}}){{loop.last ? ")" : ""}}
+  {%- endfor -%}
+{%- endif -%}
+)
+
+(library
+  (name {{config.module_name}})
+  {%- if config.public_name %}
+  (public_name {{config.public_name}})
+  {%- endif %}
+  {%- if config.package %}
+  (package {{config.package}})
+  {%- endif %}
+  (libraries ctypes-foreign integers {{extension_libraries()}} {{config.library_dependencies ? join( " ", config.library_dependencies) : ""}}
+  {%- for concurrency in config.concurrency_policies -%}
+    {%- if concurrency == "lwt_preemptive" || concurrency == "lwt_jobs" -%}
+      {%- set globals.library_lwt = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if globals.library_lwt -%}
+  {%%} lwt lwt.unix
+  {%- endif -%}
+  )
+  (flags (:standard -w -32 -w -11))
+  (ctypes
+  {%- if config.external_library %}
+  (external_library_name lib{{config.external_library}})
+  {%- elif config.pkgconfig %}
+  (external_library_name {{basename(config.pkgconfig[0], suffix=".pc")}})
+  {%- endif %}
+  (build_flags_resolver 
+    (vendored
+      (c_flags :standard (:include c_flags.sexp)
+
+{%- if config.include_dirs %}
+    {%- for d in config.include_dirs %}
+      -I {{d}}
+    {%- endfor -%}
+{%- endif %}
+      )
+      (c_library_flags :standard
+        (:include ld_flags.sexp)
+  {%- if config.external_library %}
+        -l{{config.external_library}}
+  {%- endif %}
+        (:include lib_flags.sexp)
+      )
+    )
+  )
+  (headers
+   (preamble %{read:preamble.h}))
+  (type_description
+   (instance Types)
+   (functor Type_description))
+   {%- for concurrency in config.concurrency_policies -%}
+   {%- for errno_policy in config.errno_policies %}
+   (function_description
+     (concurrency {{concurrency}})
+     (errno_policy {{errno_policy}})
+     (instance Functions_{{concurrency}}_{{errno_policy}})
+   (functor Function_description_{{concurrency}}_{{errno_policy}}))
+   {%- endfor -%}
+  {%- endfor %}
+  (function_description
+     (instance Constants)
+   (functor Constants_description)
+  )
+  (generated_types Types_generated)
+  (generated_entry_point Bindomando_C))
+   (foreign_stubs
+{%- if config.include_dirs %}
+   (include_dirs
+    {%- for d in config.include_dirs %}
+      {{d}}
+    {%- endfor -%}
+    )
+{%- endif %}
+    (language c)
+    (names stubs)
+    (flags :standard 
+      (:include c_flags.sexp)
+
+    )
+  )
+)
+
+{%- macro extension_libraries() -%}
+  {%- set ns = namespace(has_bindomando_dep=false) -%}
+  {%- for e in config.extensions -%}
+  {%- if e == "posix-types" || e == "posix-time2" -%}
+    {%%} {{e}}{%%}
+  {%- elif not ns.has_bindomando -%}
+    {%- set ns.has_bindomando_dep = true -%}
+    {%%} bindomando{%%}
+  {%- endif -%}
+  {%- endfor -%}
+{%- endmacro -%}

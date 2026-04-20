@@ -1,0 +1,7 @@
+#include "preamble.h"
+{{config.c_stubs}}
+{%- for name, model in declarations -%}
+{%- if model.MODEL_TYPE == "Constant" %}
+const {{model.c_type}} __bindomando_{{model.name}} = {{model.c_name}};
+{%- endif -%}
+{%- endfor -%}

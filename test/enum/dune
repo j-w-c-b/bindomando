@@ -1,0 +1,3 @@
+(test
+ (name enum_example_test)
+ (libraries enum_example alcotest))

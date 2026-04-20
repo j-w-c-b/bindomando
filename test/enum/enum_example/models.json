@@ -1,0 +1,235 @@
+{
+  "declarations": {
+  "enum_tagged": {
+                   "MODEL_TYPE": "Enum",
+                   "id": 5,
+                   "tag": "tagged"
+                 },
+  "tanon":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Tanon.t",
+      "type_value": "Tanon.t",
+      "type_id": 4
+    },
+  "typedefed_enum":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Typedefed_enum.t",
+      "type_value": "Typedefed_enum.t",
+      "type_id": 7
+    }
+},
+  "types": {
+  "1":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 1,
+      "c_name": "__bindomando_enum_1",
+      "name": "__bindomando_enum_1",
+      "skip": false,
+      "typedef": null,
+      "tag": null,
+      "type": "M___bindomando_enum_1.t",
+      "module": "M___bindomando_enum_1",
+      "type_value": "M___bindomando_enum_1.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "enumeration":
+        [
+          {
+            "c_name": "anon1",
+            "variant_name": "Anon1",
+            "name": "anon1",
+            "docs": null
+          },
+          {
+            "c_name": "anon2",
+            "variant_name": "Anon2",
+            "name": "anon2",
+            "docs": null
+          },
+          {
+            "c_name": "anon3",
+            "variant_name": "Anon3",
+            "name": "anon3",
+            "docs": null
+          }
+        ],
+      "flag_enum": false,
+      "deprecated": null,
+      "dependencies": [
+                        1,
+                        2
+                      ],
+      "docs": null,
+      "text": "{\n    anon1,\n    anon2 = 99,\n    anon3,\n}",
+      "is_typedef": false,
+      "agg_id": null
+    },
+  "2":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 2,
+      "c_name": "int",
+      "name": "int",
+      "type": "int",
+      "type_value": "int",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "5":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 5,
+      "c_name": "tagged",
+      "name": "enum_tagged",
+      "skip": false,
+      "typedef": null,
+      "tag": "tagged",
+      "type": "Enum_tagged.t",
+      "module": "Enum_tagged",
+      "type_value": "Enum_tagged.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "enumeration":
+        [
+          {
+            "c_name": "tagged1",
+            "variant_name": "Tagged1",
+            "name": "tagged1",
+            "docs": null
+          },
+          {
+            "c_name": "tagged2",
+            "variant_name": "Tagged2",
+            "name": "tagged2",
+            "docs": null
+          },
+          {
+            "c_name": "tagged3",
+            "variant_name": "Tagged3",
+            "name": "tagged3",
+            "docs": null
+          }
+        ],
+      "flag_enum": false,
+      "deprecated": null,
+      "dependencies": [
+                        2,
+                        5
+                      ],
+      "docs": null,
+      "text": "{\n    tagged1,\n    tagged2,\n    tagged3,\n}",
+      "is_typedef": false,
+      "agg_id": null
+    },
+  "6":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 6,
+      "c_name": "typedef_tag",
+      "name": "enum_typedef_tag",
+      "skip": false,
+      "typedef": null,
+      "tag": "typedef_tag",
+      "type": "Enum_typedef_tag.t",
+      "module": "Enum_typedef_tag",
+      "type_value": "Enum_typedef_tag.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "enumeration":
+        [
+          {
+            "c_name": "ttagged1",
+            "variant_name": "Ttagged1",
+            "name": "ttagged1",
+            "docs": null
+          }
+        ],
+      "flag_enum": false,
+      "deprecated": null,
+      "dependencies": [
+                        2,
+                        6
+                      ],
+      "docs": null,
+      "text": "{ ttagged1 }",
+      "is_typedef": false,
+      "agg_id": null
+    },
+  "4":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 4,
+      "c_name": "tanon",
+      "name": "tanon",
+      "skip": false,
+      "typedef": 4,
+      "tag": null,
+      "type": "Tanon.t",
+      "module": "Tanon",
+      "type_value": "Tanon.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "enumeration":
+        [
+          {
+            "c_name": "tanon1",
+            "variant_name": "Tanon1",
+            "name": "tanon1",
+            "docs": null
+          },
+          {
+            "c_name": "tanon2",
+            "variant_name": "Tanon2",
+            "name": "tanon2",
+            "docs": null
+          },
+          {
+            "c_name": "tanon3",
+            "variant_name": "Tanon3",
+            "name": "tanon3",
+            "docs": null
+          },
+          {
+            "c_name": "tanon4",
+            "variant_name": "Tanon4",
+            "name": "tanon4",
+            "docs": null
+          }
+        ],
+      "flag_enum": false,
+      "deprecated": null,
+      "dependencies": [
+                        2,
+                        3
+                      ],
+      "docs": null,
+      "text": "{ tanon1 = 42, tanon2, tanon3, tanon4 }",
+      "is_typedef": true,
+      "agg_id": null
+    },
+  "7":
+    {
+      "MODEL_TYPE": "Typedef",
+      "id": 7,
+      "module": "Typedefed_enum",
+      "name": "typedefed_enum",
+      "c_name": "typedefed_enum",
+      "skip": false,
+      "type": "Typedefed_enum.t",
+      "type_value": "Typedefed_enum.t",
+      "type_id": 6,
+      "dependencies": [
+                        2,
+                        6
+                      ],
+      "docs": null,
+      "final_type_id": 6,
+      "is_typedef": true
+    }
+}
+}

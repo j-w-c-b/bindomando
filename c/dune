@@ -1,0 +1,96 @@
+(rule
+ (targets c_flags.sexp)
+ (action
+  (with-stdout-to
+   %{targets}
+   (progn
+    (echo "(")
+    (setenv
+     PKG_CONFIG_PATH
+     "%{workspace_root}/vendored"
+     (run
+      "pkg-config"
+      "--define-variable"
+      "prefix=%{workspace_root}/vendored"
+      "--define-variable"
+      "libdir=vendored"
+      "--cflags"
+      "tree-sitter"))
+    (echo ")"))))
+ (deps
+  (alias %{workspace_root}/vendored/lib)))
+
+(rule
+ (targets lib_flags.sexp)
+ (action
+  (with-stdout-to
+   %{targets}
+   (progn
+    (echo "(")
+    (setenv
+     PKG_CONFIG_PATH
+     "%{workspace_root}/vendored"
+     (run
+      "pkg-config"
+      "--define-variable"
+      "prefix=%{workspace_root}/vendored"
+      "--define-variable"
+      "libdir=vendored"
+      "--libs"
+      "tree-sitter"))
+    (echo ")"))))
+ (deps
+  (alias %{workspace_root}/vendored/lib)))
+
+(rule
+ (targets
+  (dir src))
+ (enabled_if %{env:REBUILD_GRAMMAR=false})
+ (action
+  (run "%{workspace_root}/vendored/tree-sitter.exe" "generate"))
+ (mode promote)
+ (deps
+  %{workspace_root}/vendored/tree-sitter.exe
+  grammar.js
+  tree-sitter.json))
+
+(include_subdirs unqualified)
+
+(library
+ (name tree_sitter_c)
+ (package bindomando)
+ (libraries treesitter)
+ (foreign_stubs
+  (language c)
+  (names parser)
+  (flags
+   :standard
+   -I.
+   -std=c11
+   -Wall
+   -O2
+   (:include c_flags.sexp)))
+ (ctypes
+  (external_library_name tree-sitter)
+  (build_flags_resolver
+   (vendored
+    (c_flags
+     :standard
+     (:include c_flags.sexp))
+    (c_library_flags
+     :standard
+     (:include lib_flags.sexp))))
+  (headers
+   (preamble
+    "#include <tree_sitter/api.h>\nconst TSLanguage *tree_sitter_c(void);\n"))
+  (type_description
+   (functor type_description)
+   (instance types))
+  (function_description
+   (instance Functions)
+   (functor Function_description))
+  (generated_types Types_generated)
+  (generated_entry_point C))
+ (c_library_flags
+  :standard
+  (:include lib_flags.sexp)))

@@ -1,0 +1,4 @@
+#include "preamble.h"
+
+const int __bindomando_tree_sitter_language_version = TREE_SITTER_LANGUAGE_VERSION;
+const int __bindomando_tree_sitter_min_compatible_language_version = TREE_SITTER_MIN_COMPATIBLE_LANGUAGE_VERSION;

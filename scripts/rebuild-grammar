@@ -1,0 +1,3 @@
+#! /bin/sh
+
+REBUILD_GRAMMAR=true dune build vendored c

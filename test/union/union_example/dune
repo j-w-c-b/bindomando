@@ -1,0 +1,31 @@
+(include dune.inc)
+
+(rule
+ (targets
+  constants_description.ml
+  dune.inc
+  function_description_sequential_ignore_errno.ml
+  models.json
+  preamble.h
+  union_example.ml
+  union_example.mli
+  stubs.c
+  stubs.ml
+  type_description.ml)
+ (mode promote)
+ (deps
+  (file "union_example.sexp")
+  (file "../lib/union_example.h")
+  (alias_rec "%{project_root}/templates"))
+ (action
+  (run
+   "%{bin:bindomando}"
+   "-d"
+   "workspace_root=%{workspace_root}"
+   "-d"
+   "context_name=%{context_name}"
+   "-p"
+   "%{workspace_root}/templates"
+   "union_example.sexp"
+   "-o"
+   ".")))

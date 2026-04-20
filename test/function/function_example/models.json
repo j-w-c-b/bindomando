@@ -1,0 +1,378 @@
+{
+  "declarations": {
+  "fn_lwt_job":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_job",
+      "type": "unit -> int Lwt.t",
+      "type_value": "void @-> returning (int)",
+      "concurrency_policy": "lwt_jobs",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "param_0": 2
+                    },
+      "docs": null
+    },
+  "fn_lwt_job_setting_errno":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_job_setting_errno",
+      "type": "unit -> (int * int) Lwt.t",
+      "type_value": "void @-> returning (int)",
+      "concurrency_policy": "lwt_jobs",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "param_0": 2
+                    },
+      "docs": null
+    },
+  "fn_lwt_job_variadic_print_format":
+    {
+      "definition":
+        "let fn_lwt_job_variadic_print_format fmt = Format.kasprintf (fn_lwt_job_variadic_print_format \"%s\") fmt",
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_job_variadic_print_format",
+      "type": "('a, Format.formatter, unit,int Lwt.t) format4-> 'a",
+      "type_value": "string @-> string @-> returning (int)",
+      "concurrency_policy": "lwt_jobs",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "fmt": 19,
+                      "vararg": 17
+                    },
+      "docs": null
+    },
+  "fn_lwt_job_variadic_print_format_setting_errno":
+    {
+      "definition":
+        "let fn_lwt_job_variadic_print_format_setting_errno fmt = Format.kasprintf (fn_lwt_job_variadic_print_format_setting_errno \"%s\") fmt",
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_job_variadic_print_format_setting_errno",
+      "type": "('a, Format.formatter, unit,(int * int) Lwt.t) format4-> 'a",
+      "type_value": "string @-> string @-> returning (int)",
+      "concurrency_policy": "lwt_jobs",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "fmt": 25,
+                      "vararg": 17
+                    },
+      "docs": null
+    },
+  "fn_lwt_preemptive":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_preemptive",
+      "type": "unit -> int Lwt.t",
+      "type_value": "void @-> returning (int)",
+      "concurrency_policy": "lwt_preemptive",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "param_0": 2
+                    },
+      "docs": null
+    },
+  "fn_lwt_preemptive_setting_errno":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_preemptive_setting_errno",
+      "type": "unit -> (int * int) Lwt.t",
+      "type_value": "void @-> returning (int)",
+      "concurrency_policy": "lwt_preemptive",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "param_0": 2
+                    },
+      "docs": null
+    },
+  "fn_lwt_preemptive_variadic_print_format":
+    {
+      "definition":
+        "let fn_lwt_preemptive_variadic_print_format fmt = Format.kasprintf (fn_lwt_preemptive_variadic_print_format \"%s\") fmt",
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_preemptive_variadic_print_format",
+      "type": "('a, Format.formatter, unit,int Lwt.t) format4-> 'a",
+      "type_value": "string @-> string @-> returning (int)",
+      "concurrency_policy": "lwt_preemptive",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "fmt": 21,
+                      "vararg": 17
+                    },
+      "docs": null
+    },
+  "fn_lwt_preemptive_variadic_print_format_setting_errno":
+    {
+      "definition":
+        "let fn_lwt_preemptive_variadic_print_format_setting_errno fmt = Format.kasprintf (fn_lwt_preemptive_variadic_print_format_setting_errno \"%s\") fmt",
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_preemptive_variadic_print_format_setting_errno",
+      "type": "('a, Format.formatter, unit,(int * int) Lwt.t) format4-> 'a",
+      "type_value": "string @-> string @-> returning (int)",
+      "concurrency_policy": "lwt_preemptive",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "fmt": 27,
+                      "vararg": 17
+                    },
+      "docs": null
+    },
+  "fn_setting_errno":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_setting_errno",
+      "type": "unit -> (unit * int)",
+      "type_value": "void @-> returning (void)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "param_0": 2
+                    },
+      "docs": null
+    },
+  "fn_variadic_print_format":
+    {
+      "definition":
+        "let fn_variadic_print_format fmt = Format.kasprintf (fn_variadic_print_format \"%s\") fmt",
+      "MODEL_TYPE": "Function",
+      "name": "fn_variadic_print_format",
+      "type": "('a, Format.formatter, unit,int) format4-> 'a",
+      "type_value": "string @-> string @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "fmt": 16,
+                      "vararg": 17
+                    },
+      "docs": null
+    },
+  "fn_variadic_print_format_setting_errno":
+    {
+      "definition":
+        "let fn_variadic_print_format_setting_errno fmt = Format.kasprintf (fn_variadic_print_format_setting_errno \"%s\") fmt",
+      "MODEL_TYPE": "Function",
+      "name": "fn_variadic_print_format_setting_errno",
+      "type": "('a, Format.formatter, unit,(int * int)) format4-> 'a",
+      "type_value": "string @-> string @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "fmt": 23,
+                      "vararg": 17
+                    },
+      "docs": null
+    },
+  "fn_with_fn_pointer_arg":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_fn_pointer_arg",
+      "type": "Function_pointer_10.t -> int",
+      "type_value": "Function_pointer_10.t @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "fn": 10
+                    },
+      "docs": null
+    },
+  "fn_with_named_arg":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_named_arg",
+      "type": "int -> int",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "i": 1
+                    },
+      "docs": null
+    },
+  "fn_with_pointer_arg":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_pointer_arg",
+      "type": "int ptr -> int",
+      "type_value": "F.ptr (int) @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "i": 8
+                    },
+      "docs": null
+    },
+  "fn_with_qualified_arg":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_qualified_arg",
+      "type": "int -> int",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "i": 1
+                    },
+      "docs": null
+    },
+  "fn_with_string":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_string",
+      "type": "char ptr -> int",
+      "type_value": "F.ptr (const (char)) @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "some_str": 13
+                    },
+      "docs": null
+    },
+  "fn_with_unnamed_arg":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_unnamed_arg",
+      "type": "int -> int",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "param_0": 1
+                    },
+      "docs": null
+    },
+  "simple_fn":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "simple_fn",
+      "type": "unit -> int",
+      "type_value": "void @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "param_0": 2
+                    },
+      "docs": null
+    },
+  "simple_fn_no_explicit_void":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "simple_fn_no_explicit_void",
+      "type": "unit -> int",
+      "type_value": "void @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "()": 2
+                    },
+      "docs": null
+    }
+},
+  "types": {
+  "1":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 1,
+      "c_name": "int",
+      "name": "int",
+      "type": "int",
+      "type_value": "int",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "2":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 2,
+      "c_name": "void",
+      "name": "unit",
+      "type": "unit",
+      "type_value": "void",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "12":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 12,
+      "c_name": "char",
+      "name": "char",
+      "type": "char",
+      "type_value": "char",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "17":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 17,
+      "c_name": "...",
+      "name": "...",
+      "type": "...",
+      "type_value": "...",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
+  "5":
+    {
+      "MODEL_TYPE": "Function_type",
+      "id": 5,
+      "module": "Function_type_5",
+      "filename": "../lib/function_example.h",
+      "type": "int -> int",
+      "type_value": "int @-> returning (int)",
+      "skip": false,
+      "dependencies": [
+                        1,
+                        5
+                      ],
+      "agg_id": null
+    },
+  "10":
+    {
+      "MODEL_TYPE": "Function_pointer",
+      "id": 10,
+      "type_id": 5,
+      "module": "Function_pointer_10",
+      "type": "Function_pointer_10.t Ctypes.static_funptr",
+      "type_value": "F.static_funptr Function_pointer_10.t",
+      "fn_type": "int -> int",
+      "fn_type_value": "int @-> returning (int)",
+      "skip": false,
+      "dependencies": [
+                        1,
+                        5,
+                        10
+                      ],
+      "parameters": {
+                      "param_0": 1
+                    },
+      "agg_id": null
+    }
+}
+}

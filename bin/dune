@@ -1,0 +1,26 @@
+(executable
+ (name main)
+ (modules main version sites)
+ (public_name bindomando)
+ (package bindomando)
+ (libraries
+  cmdliner
+  config
+  dune-site
+  fmt.tty
+  logs
+  logs.fmt
+  models
+  templates
+  tree_sitter_c))
+
+(rule
+ (target version.ml)
+ (action
+  (with-stdout-to
+   %{target}
+   (echo let bindomando_version = "\"%{version:bindomando}\"\n"))))
+
+(generate_sites_module
+ (module sites)
+ (sites bindomando))

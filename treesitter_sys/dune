@@ -1,0 +1,3 @@
+(include dune.inc)
+
+; To avoid dependency loops, use scripts/rebuild-treesitter-bindings to regenerate the bindings.

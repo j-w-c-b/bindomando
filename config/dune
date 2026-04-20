@@ -1,0 +1,4 @@
+(library
+ (package bindomando)
+ (name config)
+ (libraries logs jingoo sexplib str))

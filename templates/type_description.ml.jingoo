@@ -1,0 +1,415 @@
+{%- set globals = namespace ( declared_types = [], defined_types = []) -%}
+
+[@@@warning "-33"]
+
+{%- for dep in config.module_dependencies %}
+open {{dep}}
+{%- endfor -%}
+
+{%%}
+
+open Stubs
+
+{%%}
+
+{%- for ext in config.extensions -%}
+  {%- switch ext -%}
+  {%- case "posix-types" %}
+open Posix_types
+  {%- case "wchar" || "stdint" || "stdio" || "setjmp" %}
+open Bindomando_types.{{title (ext)}}
+  {%- endswitch -%}
+{%- endfor %}
+
+{%%}
+
+open Ctypes
+
+module Types (F : Ctypes.TYPE) = struct
+  open F
+
+  {%- for ext in config.extensions -%}
+  {%- switch ext -%}
+    {%- case "posix-time2" %}
+  include Posix_time2_types.Def (F)
+    {%- endswitch -%}
+  {%- endfor -%}
+
+  {%%}
+  (* Declarations of types *)
+  module Type_declarations = struct
+  {%- for name, model in types -%}
+     {{declare_type(model)}}
+  {%- endfor %}
+  end
+
+  open Type_declarations
+
+  (* Definitions of types *)
+
+  {%- for name, model in types -%}
+    {%- if (not model.skip) -%}
+      {%- switch model.MODEL_TYPE -%}
+
+        {%- case "Struct" || "Union" -%}
+          {%- if (!exists(eq(model.id), globals.defined_types)) -%}
+            {%- set globals.defined_types = globals.defined_types + [model.id] -%}
+              {%- if model.typedef && (!exists(eq(model.typedef), globals.defined_types)) -%}
+                {%- set globals.defined_types = globals.defined_types + [model.typedef] -%}
+              {%- endif -%}
+              {%- for name, typedef in types -%}
+              {%- if typedef.MODEL_TYPE == "Typedef" && typedef.type_id == model.id -%}
+                {%- set globals.defined_types = globals.defined_types + [typedef.id] -%}
+              {%- endif -%}
+              {%- endfor -%}
+
+              {%- for f in model.fields -%}
+                {%- set field_type = get_type(f.type_id) -%}
+                  {%- if field_type && field_type.agg_id == model.id && field_type.MODEL_TYPE != "Enum" -%}
+                    {%- set globals.defined_types = globals.defined_types + [field_type.id] -%}
+                  {%- endif -%}
+              {%- endfor -%}
+              {{define_type(name, model)}}
+          {%- endif -%}
+        {# endcase #}
+
+        {%- default -%}
+          {%- if (!exists(eq(model.id), globals.defined_types)) -%}
+            {%- set globals.defined_types = globals.defined_types + [model.id] -%}
+            {{define_type(name, model)}}
+          {%- endif -%}
+        {# default #}
+
+      {%- endswitch -%}
+      {%- endif -%}
+  {%- endfor -%}
+
+  (* declarations *)
+  {%- for name, model in declarations -%}
+    {%- set model = get_type(model) -%}
+    {%- switch model.MODEL_TYPE -%}
+
+      {%- case "Typedef" -%}
+        {%- set typedef_model = get_type(model.type_id) -%}
+        {%- set target = get_type(typedef_model.type_id) -%}
+        {%- if (!exists(eq(target.id), globals.defined_types)) -%}
+          {%- set globals.defined_types = globals.defined_types + [target.id] -%}
+          {{define_type("", target)}}
+        {%- endif -%}
+        {%- if (!exists(eq(typedef_model.id), globals.defined_types)) -%}
+          {%- set globals.defined_types = globals.defined_types + [typedef_model.id] -%}
+          {{define_type(name, typedef_model)}}
+        {%- endif -%}
+      {# endcase #}
+
+      {%- default -%}
+        {%- if (!exists(eq(model.id), globals.defined_types)) -%}
+        {%- set globals.defined_types = globals.defined_types + [model.id] -%}
+          {{define_type(name, model)}}
+        {%- endif -%}
+      {# default #}
+
+    {%- endswitch -%}
+  {%- endfor %}
+end
+
+{%- macro declare_type(model) -%}
+    {%- if model && (not model.skip) -%}
+      {%- switch model.MODEL_TYPE -%}
+
+        {%- case "Struct" -%}
+          {%- set globals.declared_types = globals.declared_types + [model.id] -%}
+          {%- if model.typedef -%}
+            {%- set globals.declared_types = globals.declared_types + [model.typedef] -%}
+          {%- endif %}
+
+    {{canonical_docs(model)}}
+    module {{model.module}} = struct
+          {%- if model.typedef %}
+      type _t
+      type t = _t structure
+      let _t : _t structure typ = structure ""
+      let t : t typ = typedef _t {|{{get_type(model.typedef).name}}|}
+          {%- elif model.tag %}
+      type t
+      let t : t structure typ = structure {|{{model.tag}}|}
+          {%- else %}
+      type t
+      let t : t structure typ = structure {|{{model.text}}|}
+          {%- endif %}
+    end
+        {%- case "Union" -%}
+          {%- set globals.declared_types = globals.declared_types + [model.id] -%}
+          {%- if model.typedef -%}
+            {%- set globals.declared_types = globals.declared_types + [model.typedef] -%}
+          {%- endif %}
+
+    {{canonical_docs(model)}}
+    module {{model.module}} = struct
+          {%- if model.typedef %}
+      type _t
+      type t = _t union
+      let _t : _t union typ = union ""
+      let t : t typ = typedef _t {|{{get_type(model.typedef).name}}|}
+          {%- elif model.tag %}
+      type t
+      let t : t union typ = union {|{{model.tag}}|}
+          {%- else %}
+      type t
+      let t : t union typ = union {|{{model.text}}|}
+          {%- endif %}
+    end
+        {%- case "Enum" -%}
+          {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+            {%- set globals.declared_types = globals.declared_types + [model.id] -%}
+            {%- set locals = namespace(v=[], e=[], c=[]) %}
+
+    {{canonical_docs(model)}}
+    module {{model.module}} = struct
+      module Variants = struct
+        type t =
+            {%- for e in model.enumeration -%}
+              {%- if (!exists(eq(e.variant_name), locals.v)) %}
+        | {{e.variant_name}}
+                {%- if e.docs -%}
+        (**
+          {{e.docs}}
+        *)
+
+{%%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor %}
+      end
+
+      module Enumerations = struct
+            {%- for e in model.enumeration -%}
+              {%- if (!exists(eq(e.name), locals.c)) -%}
+              {%- set locals.c = locals.c + [e.name] %}
+        let {{e.name}} : int64 const = constant {|{{e.c_name}}|} int64_t
+              {%- endif -%}
+            {%- endfor %}
+      end
+
+      include Variants (** @inline *)
+
+      let enumerations : (t * int64 const) list = [
+            {%- for e in model.enumeration -%}
+              {%- if (!exists(eq(e.name), locals.e)) -%}
+              {%- set locals.e = locals.e + [e.name] %}
+        (Variants.{{e.variant_name}}, Enumerations.{{e.name}});
+              {%- endif -%}
+            {%- endfor %}
+      ]
+
+      {%- if model.typedef %}
+        let t : t typ = enum {|{{get_type(model.typedef).c_name}}|} ~typedef:true enumerations
+      {%- elif model.tag %}
+        let t : t typ = enum {|{{model.tag}}|} enumerations
+      {%- else %}
+        let t : t typ = enum {|{{model.c_name}}|} enumerations
+      {%- endif %}
+    end
+          {%- if model.typedef && model.typedef != model.id -%}
+            {%- set globals.declared_types = globals.declared_types + [model.typedef] %}
+
+    module {{get_type(model.typedef).module}} = {{model.module}}
+          {%- endif -%}
+          {%- endif -%}
+
+        {%- case "Function_pointer" -%}
+          {%- if (!exists(eq(model.id), globals.declared_types)) && !model.agg_id -%}
+            {%- set globals.declared_types = globals.declared_types + [model.id] %}
+
+    {{canonical_docs(model)}}
+    module {{model.module}} = struct
+      type f = {{model.fn_type}}
+      type t = f static_funptr
+
+      let f : f fn = {{model.fn_type_value}}
+      let t : t typ = F.static_funptr f
+    end
+          {%- endif -%}
+
+        {%- case "Pointer" -%}
+          {%- if (!exists(eq(model.id), globals.declared_types)) && model.is_typedef -%}
+            {%- set globals.declared_types = globals.declared_types + [model.id] -%}
+
+    {{canonical_docs(model)}}
+    module {{model.module}} = struct
+      type t = {{model.type}}
+      let t : t typ = {{model.type_value}}
+    end
+
+          {%- endif -%}
+
+        {%- case "Typedef" -%}
+          {%- if (!exists(eq(model.id), globals.declared_types)) -%}
+            {%- set globals.declared_types = globals.declared_types + [model.id] -%}
+            {%- set target = get_type(model.type_id) %}
+
+    {{canonical_docs(model)}}
+    module {{model.module}} = struct
+      type t = {{target.type}}
+      let t : t typ = {{target.type_value}}
+    end
+          {%- endif -%}
+
+      {%- endswitch -%}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro deprecated(model) -%}
+  {%- for a in model.attributes -%}
+    {%- if a.name == "deprecated" -%}
+      {%%} [@deprecated{{a.message?(" " + a.message):""}}]
+    {%- endif -%}
+  {%- endfor -%}
+{%- endmacro -%}
+
+{%- macro define_type(name, model) -%}
+  {%- if not model.skip -%}
+    {%- switch model.MODEL_TYPE -%}
+
+    {%- case "Struct" || "Union" -%}
+    {%- set typ = model.MODEL_TYPE == "Struct" ? "structure" : "union" %}
+
+  module {{model.module}} = struct
+    (* model {{model.MODEL_TYPE}} {{model.id}} *)
+    {%- if model.tag %}
+    type t = {{model.module}}.t
+    let t : t {{typ}} typ = {{model.module}}.t
+    {%- elif model.typedef %}
+    type _t = {{model.module}}._t
+    let _t : _t {{typ}} typ = {{model.module}}._t
+
+    type t = {{model.module}}.t
+    let t : t typ = {{model.module}}.t
+    {%- else %}
+    type t = {{model.module}}.t
+    let t : t {{typ}} typ = {{model.module}}.t
+    {%- endif -%}
+
+    {%- for name, typedef in types -%}
+      {%- if typedef.MODEL_TYPE == "Typedef" && typedef.type_id == model.id %}
+    module {{typedef.module}} = struct
+      type t = {{typedef.module}}.t
+      let t = {{typedef.module}}.t
+    end
+      {%- endif -%}
+    {%- endfor -%}
+
+{%%}
+    module Field_types = struct
+    {%- for f in model.fields -%}
+      {%- set ftype = get_type(f.type_id) -%}
+      {%- if ftype && ftype.agg_id == model.id && not ftype.skip -%}
+        {%- if ftype.MODEL_TYPE == "Function_pointer" %}
+      module {{f.module}} = struct
+        type f = {{ftype.fn_type}}
+        let f : f fn = {{ftype.fn_type_value}}
+
+        type t = f Ctypes.static_funptr
+        let t : t typ = F.static_funptr f
+      end
+        {%- elif ftype.MODEL_TYPE != "Array" %}
+      module {{f.module}} = struct
+        include {{ftype.module}} (** @inline *)
+      end
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor %}
+    end
+
+    {%- if model.fields != [] %}
+    module Fields = struct
+      {%- for f in model.fields %}
+        {%- if not f.bits %}
+      let {{f.name}} = F.field t "{{f.c_name}}" ({{f.module ? "Field_types." + f.module + ".t" : f.type_value}})
+        {%- endif -%}
+    {%- endfor %}
+    end
+    let () = seal t
+    {%- endif %}
+  end
+
+    {%- for name, typedef in types -%}
+      {%- if typedef.MODEL_TYPE == "Typedef" && typedef.type_id == model.id %}
+  module {{typedef.module}} = {{model.module}}.{{typedef.module}}
+      {%- endif -%}
+    {%- endfor -%}
+    {# endcase Struct #}
+
+    {%- case "Pointer" %}
+  module {{model.module}} = struct
+    type t = {{model.type}}
+
+    let t : t typ = {{model.type_value}}
+  end
+    {# endcase "Pointer" #}
+
+    {%- case "Function_pointer" -%}
+      {%- set target = get_type(model.type_id) %}
+  (* Function pointer *)
+  module {{model.module}} = struct
+    type f = {{model.fn_type}}
+    let f : f fn = {{model.fn_type_value}}
+
+    type t = f Ctypes.static_funptr
+    let t : t typ = F.static_funptr f
+  end
+    {# endcase "Function_pointer #}
+
+    {%- case "Enum" %}
+
+    (* Enum *)
+    module {{model.module}} = struct
+      include {{model.module}}
+      (** @inline *)
+    end
+
+    {%- case "Typedef" -%}
+      {%- set target = get_type(model.type_id) -%}
+      {%- if target.MODEL_TYPE == "Enum" && not target.skip %}
+  module {{model.module}} = struct
+    include {{target.module}} (** @inline *)
+  end
+      {%- else %}
+  module {{model.module}} = struct
+    (* model {{model.MODEL_TYPE}} {{model.id}} *)
+      {%- if target.skip %}
+    type t = {{target.type}}
+    let t : t typ = {{target.type_value}}
+      {%- elif (exists(eq(target.id), globals.defined_types)) && target.MODEL_TYPE == "Struct" %}
+      type t = {{target.module}}.{{model.module}}.t
+      let t : t typ = {{target.module}}.{{model.module}}.t
+      {%- elif target.MODEL_TYPE == "Struct" && !target.typedef %}
+    type t = {{target.module}}.t structure
+    let t : {{target.module}}.t structure typ = {{target.module}}.t
+      {%- elif target.MODEL_TYPE == "Union" && !target.typedef %}
+    type t = {{target.module}}.t union
+    let t : {{target.module}}.t union typ = {{target.module}}.t
+      {%- else %}
+    type t = {{target.module}}.t
+    let t :{{target.module}}.t typ = {{target.module}}.t
+      {%- endif %}
+  end
+    {%- endif %}
+    {# endcase "Typedef" #}
+    {%- endswitch -%}
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro canonical_docs(model) -%}
+  {%- if model.docs %}
+
+    (**
+       {{model.docs}}
+
+       @canonical {{config.module_name}}.Types.{{model.module}}
+    *)
+  {%- else %}
+
+    (** @canonical {{config.module_name}}.Types.{{model.module}} *)
+  {%- endif %}
+{%- endmacro -%}

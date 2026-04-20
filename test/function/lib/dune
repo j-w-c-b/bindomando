@@ -1,0 +1,4 @@
+(foreign_library
+ (archive_name function_example)
+ (language c)
+ (names function_example))

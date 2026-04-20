@@ -1,0 +1,3 @@
+(test
+ (name scalar_example_test)
+ (libraries scalar_example alcotest))
