@@ -32,7 +32,7 @@
 (library
   (name scalar_example)
   (package bindomando)
-  (libraries ctypes-foreign integers  )
+  (libraries ctypes-foreign integers bindomando.bindomando_types  )
   (flags (:standard -w -32 -w -11))
   (ctypes
   (external_library_name libscalar_example)

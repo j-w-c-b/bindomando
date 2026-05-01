@@ -687,8 +687,9 @@ and make_function_parameter i node =
         match name with
         | Some name -> name
         | None ->
-            Logs.debug (fun m ->
-                m "Unnamed parameter %s" (Node.string declarator));
+            Logs.app (fun m ->
+                m "Unnamed parameter %s decl=%a" (Node.string declarator)
+                  Type.pp decl);
             "param_" ^ string_of_int i
       and decl =
         match decl with
@@ -698,6 +699,10 @@ and make_function_parameter i node =
       { id = get_id decl; name; qualifiers = type_qualifiers }
   | None when Node.typ node = "variadic_parameter" ->
       { id = get_id type_model; name = "vararg"; qualifiers = type_qualifiers }
+  | None
+    when Node.typ node = "parameter_declaration"
+         && get_id type_model = get_id (get_type_by_identifier "void") ->
+      { id = get_id type_model; name = "()"; qualifiers = type_qualifiers }
   | None ->
       {
         id = get_id type_model;

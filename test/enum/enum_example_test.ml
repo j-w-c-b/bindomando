@@ -90,6 +90,51 @@ let test_ttagged_typedef_equivalence () =
   let e_t1 = Enum_typedef_tag.Ttagged1 and t_t1 = Typedefed_enum.Ttagged1 in
   Alcotest.(check ttagged) "t1" e_t1 t_t1
 
+let test_flag_enum_write () =
+  Alcotest.(check int) "[]" 0 (Enum_flag_enum.write []);
+  Alcotest.(check int) "[Flag_1]" 1 (Enum_flag_enum.write [ Flag_1 ]);
+  Alcotest.(check int) "[Flag_2]" 2 (Enum_flag_enum.write [ Flag_2 ]);
+  Alcotest.(check int)
+    "[Flag_1; Flag_2]" 3
+    (Enum_flag_enum.write [ Flag_1; Flag_2 ]);
+  Alcotest.(check int) "[Flag_3]" 4 (Enum_flag_enum.write [ Flag_3 ]);
+  Alcotest.(check int)
+    "[Flag_1; Flag_3]" 5
+    (Enum_flag_enum.write [ Flag_1; Flag_3 ]);
+  Alcotest.(check int)
+    "[Flag_2; Flag_3]" 6
+    (Enum_flag_enum.write [ Flag_2; Flag_3 ]);
+  Alcotest.(check int)
+    "[Flag_1; Flag_2; Flag_3]" 7
+    (Enum_flag_enum.write [ Flag_1; Flag_2; Flag_3 ])
+
+let flag_enum_list =
+  let open Bindomando_C.Types.Enum_flag_enum in
+  Alcotest.testable
+    (fun f t ->
+      Format.fprintf f "[%s]"
+        (String.concat "; "
+           (List.map
+              (function
+                | Flag_1 -> "Flag_1" | Flag_2 -> "Flag_2" | Flag_3 -> "Flag_3")
+              t)))
+    (fun l r -> List.for_all (fun e -> List.mem e r) l)
+
+let test_flag_enum_read () =
+  Alcotest.(check flag_enum_list) "[]" [] (Enum_flag_enum.read 0);
+  Alcotest.(check flag_enum_list) "[Flag_1]" [ Flag_1 ] (Enum_flag_enum.read 1);
+  Alcotest.(check flag_enum_list) "[Flag_2]" [ Flag_2 ] (Enum_flag_enum.read 2);
+  Alcotest.(check flag_enum_list)
+    "[Flag_1; Flag_2]" [ Flag_1; Flag_2 ] (Enum_flag_enum.read 3);
+  Alcotest.(check flag_enum_list) "[Flag_3]" [ Flag_3 ] (Enum_flag_enum.read 4);
+  Alcotest.(check flag_enum_list)
+    "[Flag_1; Flag_3]" [ Flag_1; Flag_3 ] (Enum_flag_enum.read 5);
+  Alcotest.(check flag_enum_list)
+    "[Flag_2; Flag_3]" [ Flag_2; Flag_3 ] (Enum_flag_enum.read 6);
+  Alcotest.(check flag_enum_list)
+    "[Flag_1; Flag_2; Flag_3]" [ Flag_1; Flag_2; Flag_3 ]
+    (Enum_flag_enum.read 7)
+
 let () =
   let open Alcotest in
   run "Enum"
@@ -104,5 +149,7 @@ let () =
             test_ttagged_typedef;
           test_case "Equivalence of enum and typedef constructors" `Quick
             test_ttagged_typedef_equivalence;
+          test_case "Flag enum write" `Quick test_flag_enum_write;
+          test_case "Flag enum read" `Quick test_flag_enum_read;
         ] );
     ]

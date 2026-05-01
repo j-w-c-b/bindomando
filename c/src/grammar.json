@@ -6098,6 +6098,13 @@
           "value": "enum"
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_specifier"
+          }
+        },
+        {
           "type": "CHOICE",
           "members": [
             {

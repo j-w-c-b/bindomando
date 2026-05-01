@@ -15,7 +15,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tag_no_fields *)
+    (** @canonical Union_example.Union_tag_no_fields *)
     module Union_tag_no_fields = struct
       type t
       let t : t union typ = union {|tag_no_fields|}
@@ -23,7 +23,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tag_predeclared_with_fields *)
+    (** @canonical Union_example.Union_tag_predeclared_with_fields *)
     module Union_tag_predeclared_with_fields = struct
       type t
       let t : t union typ = union {|tag_predeclared_with_fields|}
@@ -31,7 +31,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_fields *)
+    (** @canonical Union_example.Union_tagged_with_fields *)
     module Union_tagged_with_fields = struct
       type t
       let t : t union typ = union {|tagged_with_fields|}
@@ -39,7 +39,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_tagged_field *)
+    (** @canonical Union_example.Union_tagged_with_tagged_field *)
     module Union_tagged_with_tagged_field = struct
       type t
       let t : t union typ = union {|tagged_with_tagged_field|}
@@ -47,7 +47,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_inline_enum_field *)
+    (** @canonical Union_example.Union_tagged_with_inline_enum_field *)
     module Union_tagged_with_inline_enum_field = struct
       type t
       let t : t union typ = union {|tagged_with_inline_enum_field|}
@@ -55,8 +55,9 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.M___bindomando_enum_8 *)
+    (** @canonical Union_example.M___bindomando_enum_8 *)
     module M___bindomando_enum_8 = struct
+
       module Variants = struct
         type t =
         | Big
@@ -79,7 +80,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_inline_fn_ptr *)
+    (** @canonical Union_example.Union_tagged_with_inline_fn_ptr *)
     module Union_tagged_with_inline_fn_ptr = struct
       type t
       let t : t union typ = union {|tagged_with_inline_fn_ptr|}
@@ -87,7 +88,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_inline_union *)
+    (** @canonical Union_example.Union_tagged_with_inline_union *)
     module Union_tagged_with_inline_union = struct
       type t
       let t : t union typ = union {|tagged_with_inline_union|}
@@ -95,7 +96,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.M___bindomando_union_14 *)
+    (** @canonical Union_example.M___bindomando_union_14 *)
     module M___bindomando_union_14 = struct
       type t
       let t : t union typ = union {|{
@@ -105,7 +106,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_everything *)
+    (** @canonical Union_example.Union_tagged_with_everything *)
     module Union_tagged_with_everything = struct
       type t
       let t : t union typ = union {|tagged_with_everything|}
@@ -113,8 +114,9 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.M___bindomando_enum_17 *)
+    (** @canonical Union_example.M___bindomando_enum_17 *)
     module M___bindomando_enum_17 = struct
+
       module Variants = struct
         type t =
         | Big2
@@ -137,7 +139,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.M___bindomando_union_21 *)
+    (** @canonical Union_example.M___bindomando_union_21 *)
     module M___bindomando_union_21 = struct
       type t
       let t : t union typ = union {|{
@@ -147,7 +149,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_typedef_tag *)
+    (** @canonical Union_example.Union_tagged_with_typedef_tag *)
     module Union_tagged_with_typedef_tag = struct
       type t
       let t : t union typ = union {|tagged_with_typedef_tag|}
@@ -155,7 +157,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tagged_with_typedef_predeclared *)
+    (** @canonical Union_example.Union_tagged_with_typedef_predeclared *)
     module Union_tagged_with_typedef_predeclared = struct
       type t
       let t : t union typ = union {|tagged_with_typedef_predeclared|}
@@ -163,7 +165,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tag_declared_then_typedef_then_fields *)
+    (** @canonical Union_example.Union_tag_declared_then_typedef_then_fields *)
     module Union_tag_declared_then_typedef_then_fields = struct
       type t
       let t : t union typ = union {|tag_declared_then_typedef_then_fields|}
@@ -171,7 +173,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Union_tag_declared_then_tyedpef_then_fields *)
+    (** @canonical Union_example.Union_tag_declared_then_tyedpef_then_fields *)
     module Union_tag_declared_then_tyedpef_then_fields = struct
       type t
       let t : t union typ = union {|tag_declared_then_tyedpef_then_fields|}
@@ -179,7 +181,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Anonymous_union_typedef *)
+    (** @canonical Union_example.Anonymous_union_typedef *)
     module Anonymous_union_typedef = struct
       type _t
       type t = _t union
@@ -189,7 +191,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Tagged_with_typedef_typedef *)
+    (** @canonical Union_example.Tagged_with_typedef_typedef *)
     module Tagged_with_typedef_typedef = struct
       type t = Union_tagged_with_typedef_tag.t union
       let t : t typ = Union_tagged_with_typedef_tag.t
@@ -197,7 +199,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Then_typedefed *)
+    (** @canonical Union_example.Then_typedefed *)
     module Then_typedefed = struct
       type t = Union_tagged_with_typedef_predeclared.t union
       let t : t typ = Union_tagged_with_typedef_predeclared.t
@@ -205,7 +207,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical union_example.Types.Tag_declared_then_tyedpef_then_fields_typedef *)
+    (** @canonical Union_example.Tag_declared_then_tyedpef_then_fields_typedef *)
     module Tag_declared_then_tyedpef_then_fields_typedef = struct
       type t = Union_tag_declared_then_tyedpef_then_fields.t union
       let t : t typ = Union_tag_declared_then_tyedpef_then_fields.t

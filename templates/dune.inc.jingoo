@@ -76,7 +76,7 @@
   {%- if config.package %}
   (package {{config.package}})
   {%- endif %}
-  (libraries ctypes-foreign integers {{extension_libraries()}} {{config.library_dependencies ? join( " ", config.library_dependencies) : ""}}
+  (libraries ctypes-foreign integers bindomando.bindomando_types {{extension_libraries()}} {{config.library_dependencies ? join( " ", config.library_dependencies) : ""}}
   {%- for concurrency in config.concurrency_policies -%}
     {%- if concurrency == "lwt_preemptive" || concurrency == "lwt_jobs" -%}
       {%- set globals.library_lwt = true -%}

@@ -26,3 +26,10 @@ int fn_lwt_job_variadic_print_format_setting_errno(const char *fmt, ...)
     __attribute__((format(__printf__, 1, 2)));
 int fn_lwt_preemptive_variadic_print_format_setting_errno(const char *fmt, ...)
     __attribute__((format(__printf__, 1, 2)));
+
+typedef enum __attribute__((flag_enum)) { e1 = 1, e2 = 2 } flag;
+int fn_with_enum_flag(flag f);
+int fn_with_enum_flag_setting_errno(flag f);
+flag fn_returning_enum_flag(flag f);
+flag fn_lwt_jobs_returning_enum_flag(flag f);
+flag fn_lwt_jobs_returning_enum_flag_setting_errno(flag f);

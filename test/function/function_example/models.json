@@ -1,16 +1,23 @@
 {
   "declarations": {
+  "flag":
+    {
+      "MODEL_TYPE": "Typedef",
+      "type": "Flag.t",
+      "type_value": "Flag.t",
+      "type_id": 29
+    },
   "fn_lwt_job":
     {
       "MODEL_TYPE": "Function",
       "name": "fn_lwt_job",
-      "type": "unit -> int Lwt.t",
+      "type": "unit -> (int) Lwt.t",
       "type_value": "void @-> returning (int)",
       "concurrency_policy": "lwt_jobs",
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "param_0": 2
+                      "()": 2
                     },
       "docs": null
     },
@@ -24,7 +31,7 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "param_0": 2
+                      "()": 2
                     },
       "docs": null
     },
@@ -40,8 +47,8 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 19,
-                      "vararg": 17
+                      "fmt": 18,
+                      "vararg": 16
                     },
       "docs": null
     },
@@ -57,8 +64,40 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 25,
-                      "vararg": 17
+                      "fmt": 24,
+                      "vararg": 16
+                    },
+      "docs": null
+    },
+  "fn_lwt_jobs_returning_enum_flag":
+    {
+      "definition":
+        "let fn_lwt_jobs_returning_enum_flag f = (fn_lwt_jobs_returning_enum_flag (Flag.write f))|> Lwt.map(Flag.read)",
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_jobs_returning_enum_flag",
+      "type": "Flag.t list -> (Flag.t list) Lwt.t",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "lwt_jobs",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "f": 29
+                    },
+      "docs": null
+    },
+  "fn_lwt_jobs_returning_enum_flag_setting_errno":
+    {
+      "definition":
+        "let fn_lwt_jobs_returning_enum_flag_setting_errno f = (fn_lwt_jobs_returning_enum_flag_setting_errno (Flag.write f))|> Lwt.map(fun (res, errno) -> Flag.read res, errno)",
+      "MODEL_TYPE": "Function",
+      "name": "fn_lwt_jobs_returning_enum_flag_setting_errno",
+      "type": "Flag.t list -> (Flag.t list * int) Lwt.t",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "lwt_jobs",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "f": 29
                     },
       "docs": null
     },
@@ -66,13 +105,13 @@
     {
       "MODEL_TYPE": "Function",
       "name": "fn_lwt_preemptive",
-      "type": "unit -> int Lwt.t",
+      "type": "unit -> (int) Lwt.t",
       "type_value": "void @-> returning (int)",
       "concurrency_policy": "lwt_preemptive",
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "param_0": 2
+                      "()": 2
                     },
       "docs": null
     },
@@ -86,7 +125,7 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "param_0": 2
+                      "()": 2
                     },
       "docs": null
     },
@@ -102,8 +141,8 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 21,
-                      "vararg": 17
+                      "fmt": 20,
+                      "vararg": 16
                     },
       "docs": null
     },
@@ -119,8 +158,24 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 27,
-                      "vararg": 17
+                      "fmt": 26,
+                      "vararg": 16
+                    },
+      "docs": null
+    },
+  "fn_returning_enum_flag":
+    {
+      "definition":
+        "let fn_returning_enum_flag f = (fn_returning_enum_flag (Flag.write f))|>(Flag.read)",
+      "MODEL_TYPE": "Function",
+      "name": "fn_returning_enum_flag",
+      "type": "Flag.t list -> Flag.t list",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "f": 29
                     },
       "docs": null
     },
@@ -134,7 +189,7 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "param_0": 2
+                      "()": 2
                     },
       "docs": null
     },
@@ -150,8 +205,8 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 16,
-                      "vararg": 17
+                      "fmt": 15,
+                      "vararg": 16
                     },
       "docs": null
     },
@@ -167,8 +222,40 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 23,
-                      "vararg": 17
+                      "fmt": 22,
+                      "vararg": 16
+                    },
+      "docs": null
+    },
+  "fn_with_enum_flag":
+    {
+      "definition":
+        "let fn_with_enum_flag f = (fn_with_enum_flag (Flag.write f))|>(Fun.id)",
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_enum_flag",
+      "type": "Flag.t list -> int",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "f": 29
+                    },
+      "docs": null
+    },
+  "fn_with_enum_flag_setting_errno":
+    {
+      "definition":
+        "let fn_with_enum_flag_setting_errno f = (fn_with_enum_flag_setting_errno (Flag.write f))|>(fun (res, errno) -> Fun.id res, errno)",
+      "MODEL_TYPE": "Function",
+      "name": "fn_with_enum_flag_setting_errno",
+      "type": "Flag.t list -> (int * int)",
+      "type_value": "int @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "return_errno",
+      "deprecated": null,
+      "parameters": {
+                      "f": 29
                     },
       "docs": null
     },
@@ -176,13 +263,13 @@
     {
       "MODEL_TYPE": "Function",
       "name": "fn_with_fn_pointer_arg",
-      "type": "Function_pointer_10.t -> int",
-      "type_value": "Function_pointer_10.t @-> returning (int)",
+      "type": "Function_pointer_9.t -> int",
+      "type_value": "Function_pointer_9.t @-> returning (int)",
       "concurrency_policy": "sequential",
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "fn": 10
+                      "fn": 9
                     },
       "docs": null
     },
@@ -210,7 +297,7 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "i": 8
+                      "i": 7
                     },
       "docs": null
     },
@@ -238,7 +325,7 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "some_str": 13
+                      "some_str": 12
                     },
       "docs": null
     },
@@ -266,7 +353,7 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "param_0": 2
+                      "()": 2
                     },
       "docs": null
     },
@@ -312,10 +399,10 @@
                         
                       ]
     },
-  "12":
+  "11":
     {
       "MODEL_TYPE": "Type_identifier",
-      "id": 12,
+      "id": 11,
       "c_name": "char",
       "name": "char",
       "type": "char",
@@ -325,10 +412,10 @@
                         
                       ]
     },
-  "17":
+  "16":
     {
       "MODEL_TYPE": "Type_identifier",
-      "id": 17,
+      "id": 16,
       "c_name": "...",
       "name": "...",
       "type": "...",
@@ -338,25 +425,62 @@
                         
                       ]
     },
-  "5":
+  "4":
     {
       "MODEL_TYPE": "Function_type",
-      "id": 5,
-      "module": "Function_type_5",
+      "id": 4,
+      "module": "Function_type_4",
       "filename": "../lib/function_example.h",
       "type": "int -> int",
       "type_value": "int @-> returning (int)",
       "skip": false,
       "agg_id": null
     },
-  "10":
+  "29":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 29,
+      "c_name": "flag",
+      "name": "flag",
+      "skip": false,
+      "typedef": 29,
+      "tag": null,
+      "type": "Flag.t",
+      "module": "Flag",
+      "type_value": "Flag.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "underlying_type_module": "Int",
+      "enumeration":
+        [
+          {
+            "c_name": "e1",
+            "variant_name": "E1",
+            "name": "e1",
+            "docs": null
+          },
+          {
+            "c_name": "e2",
+            "variant_name": "E2",
+            "name": "e2",
+            "docs": null
+          }
+        ],
+      "flag_enum": true,
+      "deprecated": null,
+      "docs": null,
+      "text": "{ e1 = 1, e2 = 2 }",
+      "is_typedef": true,
+      "agg_id": null
+    },
+  "9":
     {
       "MODEL_TYPE": "Function_pointer",
-      "id": 10,
-      "type_id": 5,
-      "module": "Function_pointer_10",
-      "type": "Function_pointer_10.t Ctypes.static_funptr",
-      "type_value": "F.static_funptr Function_pointer_10.t",
+      "id": 9,
+      "type_id": 4,
+      "module": "Function_pointer_9",
+      "type": "Function_pointer_9.t Ctypes.static_funptr",
+      "type_value": "F.static_funptr Function_pointer_9.t",
       "fn_type": "int -> int",
       "fn_type_value": "int @-> returning (int)",
       "skip": false,

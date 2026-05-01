@@ -166,6 +166,7 @@ end
 
     {{canonical_docs(model)}}
     module {{model.module}} = struct
+
       module Variants = struct
         type t =
             {%- for e in model.enumeration -%}
@@ -406,10 +407,10 @@ end
     (**
        {{model.docs}}
 
-       @canonical {{config.module_name}}.Types.{{model.module}}
+       @canonical {{title(config.module_name)}}.{{model.module}}
     *)
   {%- else %}
 
-    (** @canonical {{config.module_name}}.Types.{{model.module}} *)
+    (** @canonical {{title(config.module_name)}}.{{model.module}} *)
   {%- endif %}
 {%- endmacro -%}

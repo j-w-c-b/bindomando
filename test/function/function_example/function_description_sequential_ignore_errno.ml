@@ -19,9 +19,13 @@ module Functions (Foreign : Ctypes.FOREIGN) = struct
   open F
   
 
+  let fn_returning_enum_flag = foreign "fn_returning_enum_flag" (int @-> returning (int))
+
   let fn_variadic_print_format = foreign "fn_variadic_print_format" (string @-> string @-> returning (int))
 
-  let fn_with_fn_pointer_arg = foreign "fn_with_fn_pointer_arg" (Function_pointer_10.t @-> returning (int))
+  let fn_with_enum_flag = foreign "fn_with_enum_flag" (int @-> returning (int))
+
+  let fn_with_fn_pointer_arg = foreign "fn_with_fn_pointer_arg" (Function_pointer_9.t @-> returning (int))
 
   let fn_with_named_arg = foreign "fn_with_named_arg" (int @-> returning (int))
 

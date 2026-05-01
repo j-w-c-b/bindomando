@@ -133,3 +133,30 @@ int fn_lwt_preemptive_variadic_print_format_setting_errno(const char *fmt, ...)
     errno = 6;
     return result;
 }
+
+int fn_with_enum_flag(flag f)
+{
+    return f;
+}
+
+int fn_with_enum_flag_setting_errno(flag f)
+{
+    errno = 6;
+    return f;
+}
+
+flag fn_returning_enum_flag(flag f)
+{
+    return f;
+}
+
+flag fn_lwt_jobs_returning_enum_flag(flag f)
+{
+    return f;
+}
+
+flag fn_lwt_jobs_returning_enum_flag_setting_errno(flag f)
+{
+    errno = 7;
+    return f;
+}

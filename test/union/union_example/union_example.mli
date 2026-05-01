@@ -153,6 +153,7 @@ module Union_tagged_with_inline_enum_field : sig
   "type_value": "M___bindomando_enum_8.t",
   "underlying_type": "int",
   "underlying_type_value": "int",
+  "underlying_type_module": "Int",
   "enumeration":
     [
       {
@@ -376,6 +377,7 @@ module Union_tagged_with_everything : sig
   "type_value": "M___bindomando_enum_17.t",
   "underlying_type": "int",
   "underlying_type_value": "int",
+  "underlying_type_module": "Int",
   "enumeration":
     [
       {

@@ -18,7 +18,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to bool
 
-       @canonical scalar_example.Types.B
+       @canonical Scalar_example.B
     *)
     module B = struct
       type t = bool
@@ -30,7 +30,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to char
 
-       @canonical scalar_example.Types.C
+       @canonical Scalar_example.C
     *)
     module C = struct
       type t = char
@@ -42,7 +42,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to unsigned char
 
-       @canonical scalar_example.Types.Uc
+       @canonical Scalar_example.Uc
     *)
     module Uc = struct
       type t = Unsigned.uchar
@@ -54,7 +54,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to int
 
-       @canonical scalar_example.Types.I
+       @canonical Scalar_example.I
     *)
     module I = struct
       type t = int
@@ -66,7 +66,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to unsigned int
 
-       @canonical scalar_example.Types.Ui
+       @canonical Scalar_example.Ui
     *)
     module Ui = struct
       type t = Unsigned.uint
@@ -78,7 +78,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to long
 
-       @canonical scalar_example.Types.L
+       @canonical Scalar_example.L
     *)
     module L = struct
       type t = Signed.long
@@ -90,7 +90,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to unsigned long
 
-       @canonical scalar_example.Types.Ul
+       @canonical Scalar_example.Ul
     *)
     module Ul = struct
       type t = Unsigned.ulong
@@ -102,7 +102,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to long long
 
-       @canonical scalar_example.Types.Ll
+       @canonical Scalar_example.Ll
     *)
     module Ll = struct
       type t = Signed.llong
@@ -114,7 +114,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to unsigned long long
 
-       @canonical scalar_example.Types.Ull
+       @canonical Scalar_example.Ull
     *)
     module Ull = struct
       type t = Unsigned.ullong
@@ -126,7 +126,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to float
 
-       @canonical scalar_example.Types.Fl
+       @canonical Scalar_example.Fl
     *)
     module Fl = struct
       type t = float
@@ -138,7 +138,7 @@ module Types (F : Ctypes.TYPE) = struct
     (**
        Typedef to double
 
-       @canonical scalar_example.Types.D
+       @canonical Scalar_example.D
     *)
     module D = struct
       type t = float

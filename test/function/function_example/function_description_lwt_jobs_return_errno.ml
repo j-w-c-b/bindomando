@@ -23,4 +23,6 @@ module Functions (Foreign : Ctypes.FOREIGN) = struct
   let fn_lwt_job_setting_errno = foreign "fn_lwt_job_setting_errno" (void @-> returning (int))
 
   let fn_lwt_job_variadic_print_format_setting_errno = foreign "fn_lwt_job_variadic_print_format_setting_errno" (string @-> string @-> returning (int))
+
+  let fn_lwt_jobs_returning_enum_flag_setting_errno = foreign "fn_lwt_jobs_returning_enum_flag_setting_errno" (int @-> returning (int))
 end

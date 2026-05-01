@@ -38,6 +38,32 @@ open Bindomando_C.Types
     val t : t typ (** Value representing the  type *)
   end
 
+  (** OCaml Bindings for Enum [flag_enum]
+  *)
+  module Enum_flag_enum : sig
+
+    include module type of Enum_flag_enum (** @inline *)
+
+    module Variants : module type of Enum_flag_enum.Variants
+
+    include Bindomando_types.Flag_enum.FLAG_ENUM
+      with type t = t
+      and type u = int
+  end
+
+  (** OCaml Bindings for Enum [flag_with_underlying_type]
+  *)
+  module Enum_flag_with_underlying_type : sig
+
+    include module type of Enum_flag_with_underlying_type (** @inline *)
+
+    module Variants : module type of Enum_flag_with_underlying_type.Variants
+
+    include Bindomando_types.Flag_enum.FLAG_ENUM
+      with type t = t
+      and type u = Signed.long
+  end
+
   (** OCaml Bindings for Type [tanon]
   *)
   module Tanon : sig
@@ -82,6 +108,24 @@ val tagged3 : int64
 
 val ttagged1 : int64
   (** Enumeration value [ttagged1] *)
+
+val flag_1 : int64
+  (** Enumeration value [flag_1] *)
+
+val flag_2 : int64
+  (** Enumeration value [flag_2] *)
+
+val flag_3 : int64
+  (** Enumeration value [flag_3] *)
+
+val underlying_flag_1 : int64
+  (** Enumeration value [underlying_flag_1] *)
+
+val underlying_flag_2 : int64
+  (** Enumeration value [underlying_flag_2] *)
+
+val underlying_flag_3 : int64
+  (** Enumeration value [underlying_flag_3] *)
 
 val tanon1 : int64
   (** Enumeration value [tanon1] *)

@@ -1,5 +1,16 @@
 {
   "declarations": {
+  "enum_flag_enum": {
+                      "MODEL_TYPE": "Enum",
+                      "id": 8,
+                      "tag": "flag_enum"
+                    },
+  "enum_flag_with_underlying_type":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 9,
+      "tag": "flag_with_underlying_type"
+    },
   "enum_tagged": {
                    "MODEL_TYPE": "Enum",
                    "id": 5,
@@ -35,6 +46,7 @@
       "type_value": "M___bindomando_enum_1.t",
       "underlying_type": "int",
       "underlying_type_value": "int",
+      "underlying_type_module": "Int",
       "enumeration":
         [
           {
@@ -90,6 +102,7 @@
       "type_value": "Enum_tagged.t",
       "underlying_type": "int",
       "underlying_type_value": "int",
+      "underlying_type_module": "Int",
       "enumeration":
         [
           {
@@ -132,6 +145,7 @@
       "type_value": "Enum_typedef_tag.t",
       "underlying_type": "int",
       "underlying_type_value": "int",
+      "underlying_type_module": "Int",
       "enumeration":
         [
           {
@@ -148,6 +162,106 @@
       "is_typedef": false,
       "agg_id": null
     },
+  "8":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 8,
+      "c_name": "flag_enum",
+      "name": "enum_flag_enum",
+      "skip": false,
+      "typedef": null,
+      "tag": "flag_enum",
+      "type": "Enum_flag_enum.t",
+      "module": "Enum_flag_enum",
+      "type_value": "Enum_flag_enum.t",
+      "underlying_type": "int",
+      "underlying_type_value": "int",
+      "underlying_type_module": "Int",
+      "enumeration":
+        [
+          {
+            "c_name": "flag_1",
+            "variant_name": "Flag_1",
+            "name": "flag_1",
+            "docs": null
+          },
+          {
+            "c_name": "flag_2",
+            "variant_name": "Flag_2",
+            "name": "flag_2",
+            "docs": null
+          },
+          {
+            "c_name": "flag_3",
+            "variant_name": "Flag_3",
+            "name": "flag_3",
+            "docs": null
+          }
+        ],
+      "flag_enum": true,
+      "deprecated": null,
+      "docs": null,
+      "text": "{\n    flag_1 = 0x1,\n    flag_2 = 0x2,\n    flag_3 = 0x4,\n}",
+      "is_typedef": false,
+      "agg_id": null
+    },
+  "9":
+    {
+      "MODEL_TYPE": "Enum",
+      "id": 9,
+      "c_name": "flag_with_underlying_type",
+      "name": "enum_flag_with_underlying_type",
+      "skip": false,
+      "typedef": null,
+      "tag": "flag_with_underlying_type",
+      "type": "Enum_flag_with_underlying_type.t",
+      "module": "Enum_flag_with_underlying_type",
+      "type_value": "Enum_flag_with_underlying_type.t",
+      "underlying_type": "Signed.long",
+      "underlying_type_value": "long",
+      "underlying_type_module": "Signed.Long",
+      "enumeration":
+        [
+          {
+            "c_name": "underlying_flag_1",
+            "variant_name": "Underlying_flag_1",
+            "name": "underlying_flag_1",
+            "docs": null
+          },
+          {
+            "c_name": "underlying_flag_2",
+            "variant_name": "Underlying_flag_2",
+            "name": "underlying_flag_2",
+            "docs": null
+          },
+          {
+            "c_name": "underlying_flag_3",
+            "variant_name": "Underlying_flag_3",
+            "name": "underlying_flag_3",
+            "docs": null
+          }
+        ],
+      "flag_enum": true,
+      "deprecated": null,
+      "docs": null,
+      "text":
+        "{\n    underlying_flag_1 = 0x1,\n    underlying_flag_2 = 0x2,\n    underlying_flag_3 = 0x3,\n}",
+      "is_typedef": false,
+      "agg_id": null
+    },
+  "10":
+    {
+      "MODEL_TYPE": "Type_identifier",
+      "id": 10,
+      "c_name": "long",
+      "name": "Signed.long",
+      "type": "Signed.long",
+      "type_value": "long",
+      "skip": true,
+      "dependencies": [
+                        
+                      ]
+    },
   "4":
     {
       "MODEL_TYPE": "Enum",
@@ -162,6 +276,7 @@
       "type_value": "Tanon.t",
       "underlying_type": "int",
       "underlying_type_value": "int",
+      "underlying_type_module": "Int",
       "enumeration":
         [
           {

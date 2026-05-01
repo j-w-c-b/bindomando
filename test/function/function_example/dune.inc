@@ -32,7 +32,7 @@
 (library
   (name function_example)
   (package bindomando)
-  (libraries ctypes-foreign integers   lwt lwt.unix)
+  (libraries ctypes-foreign integers bindomando.bindomando_types   lwt lwt.unix)
   (flags (:standard -w -32 -w -11))
   (ctypes
   (external_library_name libfunction_example)

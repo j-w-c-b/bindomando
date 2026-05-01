@@ -1,9 +1,7 @@
  [@@@warning "-33"]
 open Ctypes
 
-(**/**)
 module Bindomando_C = Bindomando_C
-(**/**)
 
 open (struct module F = Ctypes end)
 
@@ -11,8 +9,6 @@ open Bindomando_C.Types
 
 
 
-  (** OCaml Bindings for Union [tag_no_fields]
-  *)
   module Union_tag_no_fields = struct
     type t = Union_tag_no_fields.t
     let t : t union typ = Union_tag_no_fields.t
@@ -21,8 +17,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tag_predeclared_with_fields]
-  *)
   module Union_tag_predeclared_with_fields = struct
     type t = Union_tag_predeclared_with_fields.t
     let t : t union typ = Union_tag_predeclared_with_fields.t
@@ -30,7 +24,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Union_tag_predeclared_with_fields.Fields (** @inline *)
+      include Union_tag_predeclared_with_fields.Fields
     end
     
 
@@ -51,8 +45,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tagged_with_fields]
-  *)
   module Union_tagged_with_fields = struct
     type t = Union_tagged_with_fields.t
     let t : t union typ = Union_tagged_with_fields.t
@@ -60,7 +52,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Union_tagged_with_fields.Fields (** @inline *)
+      include Union_tagged_with_fields.Fields
     end
     
 
@@ -81,8 +73,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tagged_with_tagged_field]
-  *)
   module Union_tagged_with_tagged_field = struct
     type t = Union_tagged_with_tagged_field.t
     let t : t union typ = Union_tagged_with_tagged_field.t
@@ -90,7 +80,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Union_tagged_with_tagged_field.Fields (** @inline *)
+      include Union_tagged_with_tagged_field.Fields
     end
     
 
@@ -113,19 +103,17 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tagged_with_inline_enum_field]
-  *)
   module Union_tagged_with_inline_enum_field = struct
     type t = Union_tagged_with_inline_enum_field.t
     let t : t union typ = Union_tagged_with_inline_enum_field.t
 
     module Field_types = struct
       module Size = struct
-        include M___bindomando_enum_8 (** @inline *)
+        include M___bindomando_enum_8
       end
     end
     module Fields = struct
-      include Union_tagged_with_inline_enum_field.Fields (** @inline *)
+      include Union_tagged_with_inline_enum_field.Fields
     end
     
 
@@ -145,15 +133,10 @@ open Bindomando_C.Types
         setf this Fields.size value
     end
   end
-
-  (** OCaml Bindings for Type [__bindomando_enum_8]
-  *)
   module M___bindomando_enum_8 = struct
     include M___bindomando_enum_8
   end
 
-  (** OCaml Bindings for Union [tagged_with_inline_fn_ptr]
-  *)
   module Union_tagged_with_inline_fn_ptr = struct
     type t = Union_tagged_with_inline_fn_ptr.t
     let t : t union typ = Union_tagged_with_inline_fn_ptr.t
@@ -168,7 +151,7 @@ open Bindomando_C.Types
       end
     end
     module Fields = struct
-      include Union_tagged_with_inline_fn_ptr.Fields (** @inline *)
+      include Union_tagged_with_inline_fn_ptr.Fields
     end
     
 
@@ -191,8 +174,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tagged_with_inline_union]
-  *)
   module Union_tagged_with_inline_union = struct
     type t = Union_tagged_with_inline_union.t
     let t : t union typ = Union_tagged_with_inline_union.t
@@ -200,7 +181,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Union_tagged_with_inline_union.Fields (** @inline *)
+      include Union_tagged_with_inline_union.Fields
     end
     
 
@@ -221,8 +202,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Type [__bindomando_union_14]
-  *)
   module M___bindomando_union_14 = struct
     type t = M___bindomando_union_14.t
     let t : t union typ = M___bindomando_union_14.t
@@ -230,7 +209,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include M___bindomando_union_14.Fields (** @inline *)
+      include M___bindomando_union_14.Fields
     end
     
 
@@ -251,15 +230,13 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tagged_with_everything]
-  *)
   module Union_tagged_with_everything = struct
     type t = Union_tagged_with_everything.t
     let t : t union typ = Union_tagged_with_everything.t
 
     module Field_types = struct
       module Size = struct
-        include M___bindomando_enum_17 (** @inline *)
+        include M___bindomando_enum_17
       end
       module Fun = struct
         type f = Union_tagged_with_inline_fn_ptr.t union ptr -> int
@@ -270,7 +247,7 @@ open Bindomando_C.Types
       end
     end
     module Fields = struct
-      include Union_tagged_with_everything.Fields (** @inline *)
+      include Union_tagged_with_everything.Fields
     end
     
 
@@ -316,15 +293,10 @@ open Bindomando_C.Types
         setf this Fields.nested_by_tag value
     end
   end
-
-  (** OCaml Bindings for Type [__bindomando_enum_17]
-  *)
   module M___bindomando_enum_17 = struct
     include M___bindomando_enum_17
   end
 
-  (** OCaml Bindings for Type [__bindomando_union_21]
-  *)
   module M___bindomando_union_21 = struct
     type t = M___bindomando_union_21.t
     let t : t union typ = M___bindomando_union_21.t
@@ -332,7 +304,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include M___bindomando_union_21.Fields (** @inline *)
+      include M___bindomando_union_21.Fields
     end
     
 
@@ -353,8 +325,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tagged_with_typedef_tag]
-  *)
   module Union_tagged_with_typedef_tag = struct
     type t = Union_tagged_with_typedef_tag.t
     let t : t union typ = Union_tagged_with_typedef_tag.t
@@ -362,7 +332,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Union_tagged_with_typedef_tag.Fields (** @inline *)
+      include Union_tagged_with_typedef_tag.Fields
     end
     
 
@@ -383,8 +353,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tagged_with_typedef_predeclared]
-  *)
   module Union_tagged_with_typedef_predeclared = struct
     type t = Union_tagged_with_typedef_predeclared.t
     let t : t union typ = Union_tagged_with_typedef_predeclared.t
@@ -392,7 +360,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Union_tagged_with_typedef_predeclared.Fields (** @inline *)
+      include Union_tagged_with_typedef_predeclared.Fields
     end
     
 
@@ -413,8 +381,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tag_declared_then_typedef_then_fields]
-  *)
   module Union_tag_declared_then_typedef_then_fields = struct
     type t = Union_tag_declared_then_typedef_then_fields.t
     let t : t union typ = Union_tag_declared_then_typedef_then_fields.t
@@ -422,7 +388,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Union_tag_declared_then_typedef_then_fields.Fields (** @inline *)
+      include Union_tag_declared_then_typedef_then_fields.Fields
     end
     
 
@@ -443,8 +409,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Union [tag_declared_then_tyedpef_then_fields]
-  *)
   module Union_tag_declared_then_tyedpef_then_fields = struct
     type t = Union_tag_declared_then_tyedpef_then_fields.t
     let t : t union typ = Union_tag_declared_then_tyedpef_then_fields.t
@@ -453,8 +417,6 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Type [anonymous_union_typedef]
-  *)
   module Anonymous_union_typedef = struct
     type t = Anonymous_union_typedef.t
     let t : t typ = Anonymous_union_typedef.t
@@ -462,7 +424,7 @@ open Bindomando_C.Types
     module Field_types = struct
     end
     module Fields = struct
-      include Anonymous_union_typedef.Fields (** @inline *)
+      include Anonymous_union_typedef.Fields
     end
     
 
@@ -483,10 +445,8 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Type [tagged_with_typedef_typedef]
-  *)
   module Tagged_with_typedef_typedef = struct
-    include Tagged_with_typedef_typedef (** @inline *)
+    include Tagged_with_typedef_typedef
 
     module Field_types = Union_tagged_with_typedef_tag.Field_types
     module Fields = Union_tagged_with_typedef_tag.Fields
@@ -510,10 +470,8 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Type [then_typedefed]
-  *)
   module Then_typedefed = struct
-    include Then_typedefed (** @inline *)
+    include Then_typedefed
 
     module Field_types = Union_tagged_with_typedef_predeclared.Field_types
     module Fields = Union_tagged_with_typedef_predeclared.Fields
@@ -537,22 +495,22 @@ open Bindomando_C.Types
     end
   end
 
-  (** OCaml Bindings for Type [tag_declared_then_tyedpef_then_fields_typedef]
-  *)
   module Tag_declared_then_tyedpef_then_fields_typedef = struct
-    include Tag_declared_then_tyedpef_then_fields_typedef (** @inline *)
+    include Tag_declared_then_tyedpef_then_fields_typedef
   end
+
+(* Function parameter types *)
 open Bindomando_C.Functions_sequential_ignore_errno
+
+(* Functions *)
+
+(* Constants *)
 include Bindomando_C.Constants
 
-  let big = Bindomando_C.Types.M___bindomando_enum_8.Enumerations.big
-  (** Enumeration value [big] *)
+let big = Bindomando_C.Types.M___bindomando_enum_8.Enumerations.big
 
-  let small = Bindomando_C.Types.M___bindomando_enum_8.Enumerations.small
-  (** Enumeration value [small] *)
+let small = Bindomando_C.Types.M___bindomando_enum_8.Enumerations.small
 
-  let big2 = Bindomando_C.Types.M___bindomando_enum_17.Enumerations.big2
-  (** Enumeration value [big2] *)
+let big2 = Bindomando_C.Types.M___bindomando_enum_17.Enumerations.big2
 
-  let small2 = Bindomando_C.Types.M___bindomando_enum_17.Enumerations.small2
-  (** Enumeration value [small2] *)
+let small2 = Bindomando_C.Types.M___bindomando_enum_17.Enumerations.small2

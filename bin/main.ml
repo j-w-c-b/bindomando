@@ -237,7 +237,7 @@ let templates =
     & info ~doc ~docv:"TEMPLATE" [ "t" ])
 
 let cmd =
-  let doc = "Generate OCAML bindings for C code" in
+  let doc = "Generate OCaml bindings for C code" in
   Cmd.v (Cmd.info ~version:Version.bindomando_version "bindomando" ~doc)
   @@
   let+ config = config

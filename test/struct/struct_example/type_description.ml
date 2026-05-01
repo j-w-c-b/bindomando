@@ -15,7 +15,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tag_no_fields *)
+    (** @canonical Struct_example.Struct_tag_no_fields *)
     module Struct_tag_no_fields = struct
       type t
       let t : t structure typ = structure {|tag_no_fields|}
@@ -23,7 +23,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tag_predeclared_with_fields *)
+    (** @canonical Struct_example.Struct_tag_predeclared_with_fields *)
     module Struct_tag_predeclared_with_fields = struct
       type t
       let t : t structure typ = structure {|tag_predeclared_with_fields|}
@@ -31,7 +31,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_fields *)
+    (** @canonical Struct_example.Struct_tagged_with_fields *)
     module Struct_tagged_with_fields = struct
       type t
       let t : t structure typ = structure {|tagged_with_fields|}
@@ -39,7 +39,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_tagged_field *)
+    (** @canonical Struct_example.Struct_tagged_with_tagged_field *)
     module Struct_tagged_with_tagged_field = struct
       type t
       let t : t structure typ = structure {|tagged_with_tagged_field|}
@@ -47,7 +47,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_inline_enum_field *)
+    (** @canonical Struct_example.Struct_tagged_with_inline_enum_field *)
     module Struct_tagged_with_inline_enum_field = struct
       type t
       let t : t structure typ = structure {|tagged_with_inline_enum_field|}
@@ -55,8 +55,9 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.M___bindomando_enum_8 *)
+    (** @canonical Struct_example.M___bindomando_enum_8 *)
     module M___bindomando_enum_8 = struct
+
       module Variants = struct
         type t =
         | Big
@@ -79,7 +80,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_inline_fn_ptr *)
+    (** @canonical Struct_example.Struct_tagged_with_inline_fn_ptr *)
     module Struct_tagged_with_inline_fn_ptr = struct
       type t
       let t : t structure typ = structure {|tagged_with_inline_fn_ptr|}
@@ -87,7 +88,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_inline_struct *)
+    (** @canonical Struct_example.Struct_tagged_with_inline_struct *)
     module Struct_tagged_with_inline_struct = struct
       type t
       let t : t structure typ = structure {|tagged_with_inline_struct|}
@@ -95,7 +96,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.M___bindomando_struct_14 *)
+    (** @canonical Struct_example.M___bindomando_struct_14 *)
     module M___bindomando_struct_14 = struct
       type t
       let t : t structure typ = structure {|{
@@ -105,7 +106,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_everything *)
+    (** @canonical Struct_example.Struct_tagged_with_everything *)
     module Struct_tagged_with_everything = struct
       type t
       let t : t structure typ = structure {|tagged_with_everything|}
@@ -113,8 +114,9 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.M___bindomando_enum_17 *)
+    (** @canonical Struct_example.M___bindomando_enum_17 *)
     module M___bindomando_enum_17 = struct
+
       module Variants = struct
         type t =
         | Big2
@@ -137,7 +139,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.M___bindomando_struct_21 *)
+    (** @canonical Struct_example.M___bindomando_struct_21 *)
     module M___bindomando_struct_21 = struct
       type t
       let t : t structure typ = structure {|{
@@ -147,7 +149,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_typedef_tag *)
+    (** @canonical Struct_example.Struct_tagged_with_typedef_tag *)
     module Struct_tagged_with_typedef_tag = struct
       type t
       let t : t structure typ = structure {|tagged_with_typedef_tag|}
@@ -155,7 +157,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tagged_with_typedef_predeclared *)
+    (** @canonical Struct_example.Struct_tagged_with_typedef_predeclared *)
     module Struct_tagged_with_typedef_predeclared = struct
       type t
       let t : t structure typ = structure {|tagged_with_typedef_predeclared|}
@@ -163,7 +165,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tag_declared_then_typedef_then_fields *)
+    (** @canonical Struct_example.Struct_tag_declared_then_typedef_then_fields *)
     module Struct_tag_declared_then_typedef_then_fields = struct
       type t
       let t : t structure typ = structure {|tag_declared_then_typedef_then_fields|}
@@ -171,7 +173,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Struct_tag_declared_then_tyedpef_then_fields *)
+    (** @canonical Struct_example.Struct_tag_declared_then_tyedpef_then_fields *)
     module Struct_tag_declared_then_tyedpef_then_fields = struct
       type t
       let t : t structure typ = structure {|tag_declared_then_tyedpef_then_fields|}
@@ -179,7 +181,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Anonymous_struct_typedef *)
+    (** @canonical Struct_example.Anonymous_struct_typedef *)
     module Anonymous_struct_typedef = struct
       type _t
       type t = _t structure
@@ -189,7 +191,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Tagged_with_typedef_typedef *)
+    (** @canonical Struct_example.Tagged_with_typedef_typedef *)
     module Tagged_with_typedef_typedef = struct
       type t = Struct_tagged_with_typedef_tag.t structure
       let t : t typ = Struct_tagged_with_typedef_tag.t
@@ -197,7 +199,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Then_typedefed *)
+    (** @canonical Struct_example.Then_typedefed *)
     module Then_typedefed = struct
       type t = Struct_tagged_with_typedef_predeclared.t structure
       let t : t typ = Struct_tagged_with_typedef_predeclared.t
@@ -205,7 +207,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical struct_example.Types.Tag_declared_then_tyedpef_then_fields_typedef *)
+    (** @canonical Struct_example.Tag_declared_then_tyedpef_then_fields_typedef *)
     module Tag_declared_then_tyedpef_then_fields_typedef = struct
       type t = Struct_tag_declared_then_tyedpef_then_fields.t structure
       let t : t typ = Struct_tag_declared_then_tyedpef_then_fields.t

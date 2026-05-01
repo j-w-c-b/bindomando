@@ -100,11 +100,24 @@ module {{model.module}} : sig
   {{model.docs}}
   {%- endif %}
   *)
+  {%- if model.flag_enum %}
+  module {{model.module}} : sig
+
+    include module type of {{model.module}} (** @inline *)
+
+    module Variants : module type of {{model.module}}.Variants
+
+    include Bindomando_types.Flag_enum.FLAG_ENUM
+      with type t = t
+      and type u = {{model.underlying_type}}
+  end
+  {%- else %}
   module {{model.module}} : sig
     include module type of {{model.module}}.Variants (** @inline *)
 
     val t : t typ (** Value representing the {{module.type}} type *)
   end
+  {%- endif -%}
   {%- endif %}
   {%- case "Typedef" -%}
   {%- if (!exists(eq(model.id), globals.declared_types)) -%}

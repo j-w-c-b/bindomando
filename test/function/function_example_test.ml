@@ -113,6 +113,102 @@ let test_fn_lwt_preemptive_variadic_print_format_setting_errno () =
   Alcotest.(check int)
     "fn_lwt_preemptive_variadic_print_format_setting_errno" 6 errno
 
+let test_fn_with_enum_flag () =
+  let res0 = fn_with_enum_flag []
+  and res1 = fn_with_enum_flag [ E1 ]
+  and res2 = fn_with_enum_flag [ E2 ]
+  and res3 = fn_with_enum_flag [ E1; E2 ] in
+  Alcotest.(check int) "test_fn_with_enum_flag []" 0 res0;
+  Alcotest.(check int) "test_fn_with_enum_flag [E1]" (Int64.to_int e1) res1;
+  Alcotest.(check int) "test_fn_with_enum_flag [E2]" (Int64.to_int e2) res2;
+  Alcotest.(check int)
+    "test_fn_with_enum_flag [E1; E2]"
+    Int64.(to_int (logor e1 e2))
+    res3
+
+let test_fn_with_enum_flag_setting_errno () =
+  let res0, errno0 = fn_with_enum_flag_setting_errno []
+  and res1, errno1 = fn_with_enum_flag_setting_errno [ E1 ]
+  and res2, errno2 = fn_with_enum_flag_setting_errno [ E2 ]
+  and res3, errno3 = fn_with_enum_flag_setting_errno [ E1; E2 ] in
+  Alcotest.(check int) "test_fn_with_enum_flag_setting_errno []" 0 res0;
+  Alcotest.(check int) "test_fn_with_enum_flag_setting_errno []" 6 errno0;
+  Alcotest.(check int)
+    "test_fn_with_enum_flag_setting_errno [E1]" (Int64.to_int e1) res1;
+  Alcotest.(check int) "test_fn_with_enum_flag_setting_errno [E1]" 6 errno1;
+  Alcotest.(check int)
+    "test_fn_with_enum_flag_setting_errno [E2]" (Int64.to_int e2) res2;
+  Alcotest.(check int) "test_fn_with_enum_flag_setting_errno [E2]" 6 errno2;
+  Alcotest.(check int)
+    "test_fn_with_enum_flag [E1; E2]"
+    Int64.(to_int (logor e1 e2))
+    res3;
+  Alcotest.(check int) "test_fn_with_enum_flag_setting_errno [E1; E2]" 6 errno3
+
+let enum_flag_list =
+  let open Flag.Variants in
+  let compare (a : t) (b : t) =
+    match (a, b) with E1, E1 | E2, E2 -> 0 | E1, E2 -> -1 | E2, E1 -> 1
+  in
+  let pp (f : Format.formatter) (l : t list) =
+    Format.fprintf f "[%s]"
+      (String.concat "; "
+         (List.map (function E1 -> "E1" | E2 -> "E2") (List.sort compare l)))
+  in
+  let equals (a : t list) (b : t list) =
+    let module T_set = Set.Make (struct
+      type nonrec t = t
+
+      let compare = compare
+    end) in
+    let aset = T_set.of_list a and bset = T_set.of_list b in
+    T_set.equal aset bset
+  in
+  Alcotest.testable pp equals
+
+let test_fn_returning_enum_flag () =
+  let res0 = fn_returning_enum_flag []
+  and res1 = fn_returning_enum_flag [ E1 ]
+  and res2 = fn_returning_enum_flag [ E2 ]
+  and res3 = fn_returning_enum_flag [ E1; E2 ] in
+  Alcotest.(check enum_flag_list) "test_fn_returniung_enum_flag []" [] res0;
+  Alcotest.(check enum_flag_list)
+    "test_fn_returniung_enum_flag [E1]" [ E1 ] res1;
+  Alcotest.(check enum_flag_list)
+    "test_fn_returniung_enum_flag [E2]" [ E2 ] res2;
+  Alcotest.(check enum_flag_list)
+    "test_fn_returniung_enum_flag [E1; E2]" [ E1; E2 ] res3
+
+let test_fn_lwt_jobs_returning_enum_flag () =
+  let open Flag.Variants in
+  let args = [ []; [ E1 ]; [ E2 ]; [ E1; E2 ] ] in
+  let res =
+    List.map
+      (fun arg -> Lwt_main.run (fn_lwt_jobs_returning_enum_flag arg))
+      args
+  in
+  List.iter2
+    (fun arg res ->
+      Alcotest.(check enum_flag_list)
+        "test_fn_lwt_jobs_returning_enum_flag" arg res)
+    args res
+
+let test_fn_lwt_jobs_returning_enum_flag_setting_errno () =
+  let open Flag.Variants in
+  let args = [ []; [ E1 ]; [ E2 ]; [ E1; E2 ] ] in
+  let res =
+    List.map
+      (fun arg ->
+        Lwt_main.run (fn_lwt_jobs_returning_enum_flag_setting_errno arg))
+      args
+  in
+  List.iter2
+    (fun arg (res, errno) ->
+      Alcotest.(check int) "test_fn_lwt_jobs_returning_enum_flag" 7 errno;
+      Alcotest.(check enum_flag_list)
+        "test_fn_lwt_jobs_returning_enum_flag" arg res)
+    args res
+
 let () =
   let open Alcotest in
   run "Function"
@@ -149,5 +245,14 @@ let () =
             test_fn_lwt_job_variadic_print_format_setting_errno;
           test_case "test_fn_lwt_preemptive_variadic_print_format_setting_errno"
             `Quick test_fn_lwt_preemptive_variadic_print_format_setting_errno;
+          test_case "test_fn_with_enum_flag" `Quick test_fn_with_enum_flag;
+          test_case "test_fn_with_enum_flag_setting_errno" `Quick
+            test_fn_with_enum_flag_setting_errno;
+          test_case "test_fn_returning_enum_flag" `Quick
+            test_fn_returning_enum_flag;
+          test_case "test_fn_lwt_jobs_returning_enum_flag" `Quick
+            test_fn_lwt_jobs_returning_enum_flag;
+          test_case "test_fn_lwt_jobs_returning_enum_flag_setting_errno" `Quick
+            test_fn_lwt_jobs_returning_enum_flag_setting_errno;
         ] );
     ]

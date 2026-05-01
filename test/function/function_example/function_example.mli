@@ -14,8 +14,21 @@ open Bindomando_C.Types
 
 
 
-  module Function_pointer_10 : sig
-    include module type of Function_pointer_10
+  (** OCaml Bindings for Type [flag]
+  *)
+  module Flag : sig
+
+    include module type of Flag (** @inline *)
+
+    module Variants : module type of Flag.Variants
+
+    include Bindomando_types.Flag_enum.FLAG_ENUM
+      with type t = t
+      and type u = int
+  end
+
+  module Function_pointer_9 : sig
+    include module type of Function_pointer_9
     (** @inline *)
 
     module Ptr : sig
@@ -37,6 +50,18 @@ end
 module Function_fn_lwt_job_variadic_print_format_setting_errno : sig
 end
 
+module Function_fn_lwt_jobs_returning_enum_flag : sig
+  module F : sig
+    include module type of Flag
+  end
+end
+
+module Function_fn_lwt_jobs_returning_enum_flag_setting_errno : sig
+  module F : sig
+    include module type of Flag
+  end
+end
+
 module Function_fn_lwt_preemptive : sig
 end
 
@@ -49,6 +74,12 @@ end
 module Function_fn_lwt_preemptive_variadic_print_format_setting_errno : sig
 end
 
+module Function_fn_returning_enum_flag : sig
+  module F : sig
+    include module type of Flag
+  end
+end
+
 module Function_fn_setting_errno : sig
 end
 
@@ -58,9 +89,21 @@ end
 module Function_fn_variadic_print_format_setting_errno : sig
 end
 
+module Function_fn_with_enum_flag : sig
+  module F : sig
+    include module type of Flag
+  end
+end
+
+module Function_fn_with_enum_flag_setting_errno : sig
+  module F : sig
+    include module type of Flag
+  end
+end
+
 module Function_fn_with_fn_pointer_arg : sig
   module Fn : sig
-    include module type of Function_pointer_10
+    include module type of Function_pointer_9
   end
 end
 
@@ -89,11 +132,11 @@ end
 
 
 
-val fn_lwt_job : unit -> int Lwt.t 
-  (**  [fn_lwt_job param_0]*)
+val fn_lwt_job : unit -> (int) Lwt.t 
+  (**  [fn_lwt_job ()]*)
 
 val fn_lwt_job_setting_errno : unit -> (int * int) Lwt.t 
-  (**  [fn_lwt_job_setting_errno param_0]*)
+  (**  [fn_lwt_job_setting_errno ()]*)
 
 val fn_lwt_job_variadic_print_format : ('a, Format.formatter, unit,int Lwt.t) format4-> 'a 
   (**  [fn_lwt_job_variadic_print_format fmt vararg]*)
@@ -101,11 +144,17 @@ val fn_lwt_job_variadic_print_format : ('a, Format.formatter, unit,int Lwt.t) fo
 val fn_lwt_job_variadic_print_format_setting_errno : ('a, Format.formatter, unit,(int * int) Lwt.t) format4-> 'a 
   (**  [fn_lwt_job_variadic_print_format_setting_errno fmt vararg]*)
 
-val fn_lwt_preemptive : unit -> int Lwt.t 
-  (**  [fn_lwt_preemptive param_0]*)
+val fn_lwt_jobs_returning_enum_flag : Flag.t list -> (Flag.t list) Lwt.t 
+  (**  [fn_lwt_jobs_returning_enum_flag f]*)
+
+val fn_lwt_jobs_returning_enum_flag_setting_errno : Flag.t list -> (Flag.t list * int) Lwt.t 
+  (**  [fn_lwt_jobs_returning_enum_flag_setting_errno f]*)
+
+val fn_lwt_preemptive : unit -> (int) Lwt.t 
+  (**  [fn_lwt_preemptive ()]*)
 
 val fn_lwt_preemptive_setting_errno : unit -> (int * int) Lwt.t 
-  (**  [fn_lwt_preemptive_setting_errno param_0]*)
+  (**  [fn_lwt_preemptive_setting_errno ()]*)
 
 val fn_lwt_preemptive_variadic_print_format : ('a, Format.formatter, unit,int Lwt.t) format4-> 'a 
   (**  [fn_lwt_preemptive_variadic_print_format fmt vararg]*)
@@ -113,8 +162,11 @@ val fn_lwt_preemptive_variadic_print_format : ('a, Format.formatter, unit,int Lw
 val fn_lwt_preemptive_variadic_print_format_setting_errno : ('a, Format.formatter, unit,(int * int) Lwt.t) format4-> 'a 
   (**  [fn_lwt_preemptive_variadic_print_format_setting_errno fmt vararg]*)
 
+val fn_returning_enum_flag : Flag.t list -> Flag.t list 
+  (**  [fn_returning_enum_flag f]*)
+
 val fn_setting_errno : unit -> (unit * int) 
-  (**  [fn_setting_errno param_0]*)
+  (**  [fn_setting_errno ()]*)
 
 val fn_variadic_print_format : ('a, Format.formatter, unit,int) format4-> 'a 
   (**  [fn_variadic_print_format fmt vararg]*)
@@ -122,7 +174,13 @@ val fn_variadic_print_format : ('a, Format.formatter, unit,int) format4-> 'a
 val fn_variadic_print_format_setting_errno : ('a, Format.formatter, unit,(int * int)) format4-> 'a 
   (**  [fn_variadic_print_format_setting_errno fmt vararg]*)
 
-val fn_with_fn_pointer_arg : Function_pointer_10.t -> int 
+val fn_with_enum_flag : Flag.t list -> int 
+  (**  [fn_with_enum_flag f]*)
+
+val fn_with_enum_flag_setting_errno : Flag.t list -> (int * int) 
+  (**  [fn_with_enum_flag_setting_errno f]*)
+
+val fn_with_fn_pointer_arg : Function_pointer_9.t -> int 
   (**  [fn_with_fn_pointer_arg fn]*)
 
 val fn_with_named_arg : int -> int 
@@ -141,7 +199,7 @@ val fn_with_unnamed_arg : int -> int
   (**  [fn_with_unnamed_arg param_0]*)
 
 val simple_fn : unit -> int 
-  (**  [simple_fn param_0]*)
+  (**  [simple_fn ()]*)
 
 val simple_fn_no_explicit_void : unit -> int 
   (**  [simple_fn_no_explicit_void ()]*)
@@ -149,3 +207,9 @@ val simple_fn_no_explicit_void : unit -> int
 (** {2 Constants} *)
 
 include module type of Bindomando_C.Constants (** @inline *)
+
+val e1 : int64
+  (** Enumeration value [e1] *)
+
+val e2 : int64
+  (** Enumeration value [e2] *)

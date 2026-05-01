@@ -763,6 +763,7 @@ module.exports = grammar({
 
     enum_specifier: $ => seq(
       'enum',
+      repeat($.attribute_specifier),
       choice(
         seq(
           field('name', $._type_identifier),

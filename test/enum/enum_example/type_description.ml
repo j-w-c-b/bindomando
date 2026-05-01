@@ -15,8 +15,9 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical enum_example.Types.M___bindomando_enum_1 *)
+    (** @canonical Enum_example.M___bindomando_enum_1 *)
     module M___bindomando_enum_1 = struct
+
       module Variants = struct
         type t =
         | Anon1
@@ -42,8 +43,9 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical enum_example.Types.Enum_tagged *)
+    (** @canonical Enum_example.Enum_tagged *)
     module Enum_tagged = struct
+
       module Variants = struct
         type t =
         | Tagged1
@@ -69,8 +71,9 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical enum_example.Types.Enum_typedef_tag *)
+    (** @canonical Enum_example.Enum_typedef_tag *)
     module Enum_typedef_tag = struct
+
       module Variants = struct
         type t =
         | Ttagged1
@@ -90,8 +93,65 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical enum_example.Types.Tanon *)
+    (** @canonical Enum_example.Enum_flag_enum *)
+    module Enum_flag_enum = struct
+
+      module Variants = struct
+        type t =
+        | Flag_1
+        | Flag_2
+        | Flag_3
+      end
+
+      module Enumerations = struct
+        let flag_1 : int64 const = constant {|flag_1|} int64_t
+        let flag_2 : int64 const = constant {|flag_2|} int64_t
+        let flag_3 : int64 const = constant {|flag_3|} int64_t
+      end
+
+      include Variants (** @inline *)
+
+      let enumerations : (t * int64 const) list = [
+        (Variants.Flag_1, Enumerations.flag_1);
+        (Variants.Flag_2, Enumerations.flag_2);
+        (Variants.Flag_3, Enumerations.flag_3);
+      ]
+        let t : t typ = enum {|flag_enum|} enumerations
+    end
+
+    
+
+    (** @canonical Enum_example.Enum_flag_with_underlying_type *)
+    module Enum_flag_with_underlying_type = struct
+
+      module Variants = struct
+        type t =
+        | Underlying_flag_1
+        | Underlying_flag_2
+        | Underlying_flag_3
+      end
+
+      module Enumerations = struct
+        let underlying_flag_1 : int64 const = constant {|underlying_flag_1|} int64_t
+        let underlying_flag_2 : int64 const = constant {|underlying_flag_2|} int64_t
+        let underlying_flag_3 : int64 const = constant {|underlying_flag_3|} int64_t
+      end
+
+      include Variants (** @inline *)
+
+      let enumerations : (t * int64 const) list = [
+        (Variants.Underlying_flag_1, Enumerations.underlying_flag_1);
+        (Variants.Underlying_flag_2, Enumerations.underlying_flag_2);
+        (Variants.Underlying_flag_3, Enumerations.underlying_flag_3);
+      ]
+        let t : t typ = enum {|flag_with_underlying_type|} enumerations
+    end
+
+    
+
+    (** @canonical Enum_example.Tanon *)
     module Tanon = struct
+
       module Variants = struct
         type t =
         | Tanon1
@@ -120,7 +180,7 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical enum_example.Types.Typedefed_enum *)
+    (** @canonical Enum_example.Typedefed_enum *)
     module Typedefed_enum = struct
       type t = Enum_typedef_tag.t
       let t : t typ = Enum_typedef_tag.t
@@ -146,6 +206,18 @@ module Types (F : Ctypes.TYPE) = struct
     (* Enum *)
     module Enum_typedef_tag = struct
       include Enum_typedef_tag
+      (** @inline *)
+    end
+
+    (* Enum *)
+    module Enum_flag_enum = struct
+      include Enum_flag_enum
+      (** @inline *)
+    end
+
+    (* Enum *)
+    module Enum_flag_with_underlying_type = struct
+      include Enum_flag_with_underlying_type
       (** @inline *)
     end
 

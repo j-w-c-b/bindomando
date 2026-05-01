@@ -13,3 +13,15 @@ enum tagged {
 };
 
 typedef enum typedef_tag { ttagged1 } typedefed_enum;
+
+enum __attribute__((flag_enum)) flag_enum {
+    flag_1 = 0x1,
+    flag_2 = 0x2,
+    flag_3 = 0x4,
+};
+
+enum __attribute__((flag_enum)) flag_with_underlying_type : long {
+    underlying_flag_1 = 0x1,
+    underlying_flag_2 = 0x2,
+    underlying_flag_3 = 0x3,
+};

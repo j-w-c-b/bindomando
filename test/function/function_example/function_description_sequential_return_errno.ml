@@ -22,4 +22,6 @@ module Functions (Foreign : Ctypes.FOREIGN) = struct
   let fn_setting_errno = foreign "fn_setting_errno" (void @-> returning (void))
 
   let fn_variadic_print_format_setting_errno = foreign "fn_variadic_print_format_setting_errno" (string @-> string @-> returning (int))
+
+  let fn_with_enum_flag_setting_errno = foreign "fn_with_enum_flag_setting_errno" (int @-> returning (int))
 end

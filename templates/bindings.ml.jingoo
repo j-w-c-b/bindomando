@@ -29,9 +29,7 @@ open Lwt
 {%%}
 open Ctypes
 
-(**/**)
 module Bindomando_C = Bindomando_C
-(**/**)
 
 open (struct module F = Ctypes end)
 
@@ -58,11 +56,6 @@ open Bindomando_C.Types
   {%- set globals.declared_types = globals.declared_types + [model.id] %}
   {%- set typed_t = model.typedef ? "t" : (model.MODEL_TYPE == "Struct" ? "t structure" : "t union") %}
 
-  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
-  {%- if model.docs %}
-      {{model.docs}}
-  {%- endif %}
-  *)
   module {{model.module}} = struct
     type t = {{model.module}}.t
     let t : {{typed_t}} typ = {{model.module}}.t
@@ -81,7 +74,7 @@ open Bindomando_C.Types
       end
         {%- elif ftype.MODEL_TYPE != "Array" %}
       module {{f.module}} = struct
-        include {{ftype.module}} (** @inline *)
+        include {{ftype.module}}
       end
         {%- endif -%}
       {%- endif -%}
@@ -90,7 +83,7 @@ open Bindomando_C.Types
 
     {%- if model.fields != [] %}
     module Fields = struct
-      include {{model.module}}.Fields (** @inline *)
+      include {{model.module}}.Fields
     end
     {{field_accessors(model)}}
 
@@ -106,27 +99,52 @@ open Bindomando_C.Types
       {%- set globals.declared_types = globals.declared_types + [model.typedef] -%}
   {%- endif %}
 
-  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
-  {%- if model.docs %}
-  {{model.docs}}
-  {%- endif %}
-  *)
+  {%- if model.flag_enum %}
+  module {{model.module}} : sig
+    include module type of {{model.module}}
+
+    include Bindomando_types.Flag_enum.FLAG_ENUM
+      with type t = t
+      and type u = {{model.underlying_type}}
+  end =
+    (struct
+
+      include {{model.module}}
+
+      module S = struct
+        include {{model.module}}
+        open {{model.module}}.Enumerations
+        module Underlying_type = {{model.underlying_type_module}}
+        let values =
+        [
+        {%- for e in model.enumeration %}
+          ({{e.variant_name}}, 
+          {%- if model.underlying_type_module != "Int" -%}
+          {%%} {{model.underlying_type_module}}.of_int64 {%%}
+          {%- else -%}
+          {%%} Int64.to_int {%%}
+          {%- endif -%}
+          {%%} {{e.name}});
+        {%- endfor %}
+        ]
+      end
+
+      include Bindomando_types.Flag_enum.Make (S)
+
+  end)
+  {%- else %}
   module {{model.module}} = struct
     include {{model.module}}
   end
+  {%- endif %}
   {%- endif %}
   {%- case "Typedef" -%}
   {%- if (!exists(eq(model.id), globals.declared_types)) -%}
   {%- set globals.declared_types = globals.declared_types + [model.id] %}
   {%- set target = get_type(model.type_id) %}
 
-  (** OCaml Bindings for {{model.tag ? (model.MODEL_TYPE + " [" + model.tag+"]") : ("Type [" + model.name + "]") }}
-  {%- if model.docs %}
-  {{model.docs}}
-  {%- endif %}
-  *)
   module {{model.module}} = struct
-    include {{model.module}} (** @inline *)
+    include {{model.module}}
 
     {%- if target.fields && not target.skip %}
 
@@ -144,11 +162,7 @@ open Bindomando_C.Types
 
   module {{model.module}} = struct
     include {{model.module}}
-    (** @inline *)
   end
-  {%- if model.docs %}
-  (** {{model.docs}} *)
-  {%- endif -%}
   {%- endif -%}
 
   {%- case "Function_pointer" -%}
@@ -157,17 +171,15 @@ open Bindomando_C.Types
 
   module {{model.module}} = struct
     include {{model.module}}
-    (** @inline *)
 
     module Ptr = (val Foreign.dynamic_funptr ~runtime_lock:false ~thread_registration:true f)
   end
-  {%- if model.docs %}
-  (** {{model.docs}} *)
-  {%- endif -%}
   {%- endif -%}
   {%- endswitch -%}
   {%- endif %}
   {%- endfor %}
+
+(* Function parameter types *)
 
 {%- for name, model in declarations -%}
   {%- if model.MODEL_TYPE == "Function" && model.parameters != [] %}
@@ -175,8 +187,16 @@ open Bindomando_C.Types
 module Function_{{name}} = struct
   {%- for pname, pid in model.parameters -%}
     {%- set ptype = get_type(pid) -%}
-    {%- if ptype != null && not ptype.skip %}
-  module {{title(pname)}} = {{ptype.module}}
+    {%- if ptype.name != "unit" %}
+  module {{title(pname)}} = struct
+      {%- if ptype != null && not ptype.skip %}
+    include {{ptype.module}}
+      {%- endif -%}
+    {%- if not ptype.flag_enum %}
+    let read = Fun.id
+    let write = Fun.id
+    {%- endif %}
+  end
     {%- endif -%}
   {%- endfor %}
 end
@@ -189,6 +209,9 @@ open Bindomando_C.Functions_{{concurrency}}_{{errno_policy}}
   {%- endfor -%}
 {%- endfor -%}
 
+{%%}
+
+(* Functions *)
 {%- for name, model in declarations -%}
   {%- if model.MODEL_TYPE == "Function" -%}
 {%%}
@@ -197,7 +220,7 @@ let {{model.name}}
     {%- for p, ptype in model.parameters -%}
       {%%} {{p}}
     {%- endfor -%}
-    {%%} =
+    {%%} = {%%}
     {%- if (model.concurrency_policy == "lwt_jobs" || model.concurrency_policy  == "lwt_preemptive")
           && model.errno_policy == "return_errno" -%}
     Lwt.bind
@@ -223,16 +246,14 @@ let {{model.name}}
 {%- endfor -%}
 
 {%%}
+
+(* Constants *)
 include Bindomando_C.Constants
 
   {%- for name, model in declarations -%}
   {%- if model.MODEL_TYPE == "Constant" %}
 
-  let {{model.name}} = !@ {{model.name}}
-  {%- if model.docs %}
-  (** {{model.docs}}
-  *)
-  {%- endif -%}
+let {{model.name}} = !@ {{model.name}}
   {%- endif -%}
   {%- endfor -%}
 
@@ -240,12 +261,7 @@ include Bindomando_C.Constants
     {%- if model.MODEL_TYPE == "Enum" && not model.skip -%}
       {%- for e in model.enumeration %}
 
-  let {{e.name}} = Bindomando_C.Types.{{model.module}}.Enumerations.{{e.name}}
-        {%- if e.docs %}
-  (** {{e.docs}} *)
-        {%- else %}
-  (** Enumeration value [{{e.c_name}}] *)
-        {%- endif -%}
+let {{e.name}} = Bindomando_C.Types.{{model.module}}.Enumerations.{{e.name}}
       {%- endfor -%}
     {%- endif -%}
   {%- endfor %}
