@@ -7,7 +7,7 @@ type access_mode =
 
 type access = {
   access_mode : access_mode;
-  ref_index : int option;
+  ref_index : int;
   size_index : int option;
 }
 [@@deriving show]
@@ -35,4 +35,6 @@ type t =
   | Warn_unused_result
 [@@deriving show]
 
-val parse : Treesitter.Node.t -> t list
+val parse : ?attributes:t list -> Treesitter.Node.t -> t list
+val applies_to_parameter : int -> t -> bool
+val applies_to_return : t -> bool

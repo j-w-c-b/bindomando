@@ -38,6 +38,9 @@ open Bindomando_C.Types
 
 (* Function parameter types *)
 
+module Function_fn_expecting_nonnull_string : sig
+end
+
 module Function_fn_lwt_job : sig
 end
 
@@ -132,6 +135,9 @@ end
 
 
 
+val fn_expecting_nonnull_string : string -> int 
+  (**  [fn_expecting_nonnull_string p]*)
+
 val fn_lwt_job : unit -> (int) Lwt.t 
   (**  [fn_lwt_job ()]*)
 
@@ -192,7 +198,7 @@ val fn_with_pointer_arg : int ptr -> int
 val fn_with_qualified_arg : int -> int 
   (**  [fn_with_qualified_arg i]*)
 
-val fn_with_string : char ptr -> int 
+val fn_with_string : string option -> int 
   (**  [fn_with_string some_str]*)
 
 val fn_with_unnamed_arg : int -> int 

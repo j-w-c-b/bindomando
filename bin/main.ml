@@ -185,7 +185,18 @@ let handle params =
        \"external_library\" or \"pkgconfig\"\n";
     exit 1);
 
-  let input = config.input in
+  let pre_input =
+    {|
+#ifdef __clang__
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wbuiltin-macro-redefined"
+#define __has_c_attribute(...) 1
+#pragma clang diagnostic pop
+
+#endif
+    |}
+  and input = config.input in
   Logs.set_reporter (Logs_fmt.reporter ());
   Logs.set_level (Some config.log_level);
 
@@ -201,6 +212,7 @@ let handle params =
         Format.(pp_print_list ~pp_sep:pp_print_space pp_print_string)
         (Array.to_list cmdline));
   let outp, inp = Unix.open_process_args cmdline.(0) cmdline in
+  Out_channel.output_string inp pre_input;
   Out_channel.output_string inp input;
   Out_channel.close_noerr inp;
   let data = In_channel.input_all outp in

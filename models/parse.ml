@@ -18,6 +18,14 @@ let log_err loc fmt =
       failwith s)
     fmt
 
+let rec is_pointer = function
+  | Type.Pointer _ -> true
+  | Function_pointer _ -> true
+  | Typedef { type_id; _ } ->
+      is_pointer
+        (Option.get (perform (Get_type (fun t -> Type.type_id t = type_id))))
+  | _ -> false
+
 let parse_type_qualifiers node =
   Seq.fold_left
     (fun (qualifiers : Type.Type_qualifiers.t) node ->
@@ -156,17 +164,14 @@ let get_array_type typ array_size : Type.t =
       perform (Add_type t);
       t
 
-let get_function_type ?agg_id return_type_id return_type_qualifiers attributes
-    parameters =
+let get_function_type ?agg_id return parameters attributes =
   match
     perform
       (Get_type
          (function
          | Function_type t
-           when t.return_type_id = return_type_id
-                && t.return_type_qualifiers = return_type_qualifiers
+           when t.return = return
                 && t.parameters = parameters
-                && t.attributes = attributes
                 && t.agg_id = agg_id ->
              true
          | _ -> false))
@@ -177,11 +182,10 @@ let get_function_type ?agg_id return_type_id return_type_qualifiers attributes
         Type.Function_type
           {
             id = perform Get_id;
-            return_type_id;
-            return_type_qualifiers;
+            return;
             parameters;
-            attributes;
             filename = perform Get_filename;
+            attributes;
             agg_id;
           }
       in
@@ -326,7 +330,7 @@ and parse_declaration node =
     (fun decl_node ->
       if Node.typ decl_node <> "gnu_asm_expression" then
         let name, decl, type_qualifiers =
-          parse_declarator type_model qualifiers decl_node
+          parse_declarator ~attributes type_model qualifiers decl_node
         in
         match decl with
         | Function_type t ->
@@ -567,8 +571,8 @@ and parse_type ?agg_id node =
       log_err __FUNCTION__ "Not implemented: %s: %s" (Node.text node)
         (Node.string node)
 
-and parse_declarator ?agg_id type_model type_qualifiers node :
-    string option * Type.t * Type.Type_qualifiers.t =
+and parse_declarator ?agg_id ?(attributes = []) type_model type_qualifiers node
+    : string option * Type.t * Type.Type_qualifiers.t =
   match Node.typ node with
   | "type_identifier" | "identifier" | "field_identifier" | "primitive_type" ->
       (Some (Node.text node), type_model, type_qualifiers)
@@ -598,7 +602,11 @@ and parse_declarator ?agg_id type_model type_qualifiers node :
             m "no declarator for %s %s"
               Node.(string (parent (parent node)))
               Node.(text (parent (parent node))));
-      let attributes = Attribute.parse node in
+      let attributes = Attribute.parse ~attributes node in
+      Logs.app (fun m ->
+          m "Attributes for function declarator: %a"
+            Format.(pp_print_list Attribute.pp)
+            attributes);
       let parameters =
         match
           List.rev
@@ -606,7 +614,7 @@ and parse_declarator ?agg_id type_model type_qualifiers node :
                (fun acc i p ->
                  match Node.typ p with
                  | "comment" -> acc
-                 | _ -> make_function_parameter i p :: acc)
+                 | _ -> make_function_parameter i p attributes :: acc)
                []
                (Node.named_children
                   (Option.get (Node.child_by_field_name node "parameters"))))
@@ -619,14 +627,23 @@ and parse_declarator ?agg_id type_model type_qualifiers node :
                 id = get_id void_type;
                 name = "()";
                 qualifiers = Type_qualifiers.none;
+                attributes = [];
               }
             in
             [ void_param ]
         | parameters -> parameters
+      and return : Type.function_return =
+        {
+          id = get_id type_model;
+          qualifiers = type_qualifiers;
+          attributes =
+            (if is_pointer type_model then
+               List.filter Attribute.applies_to_return attributes
+             else []);
+        }
       in
       parse_declarator ?agg_id
-        (get_function_type ?agg_id (get_id type_model) type_qualifiers
-           attributes parameters)
+        (get_function_type ?agg_id return parameters attributes)
         Type.Type_qualifiers.none
         (Option.get (Node.child_by_field_name node "declarator"))
   | "block_declarator" ->
@@ -657,12 +674,14 @@ and parse_declarator ?agg_id type_model type_qualifiers node :
         (Node.text (Node.parent node))
         (Node.string (Node.parent node))
 
-and make_function_parameter i node =
+and make_function_parameter i node attributes =
   Logs.debug (fun m ->
       m "%s: node %S %s typ:%s" __FUNCTION__ (Node.text node) (Node.string node)
         (Node.typ node));
-  let type_qualifiers = parse_type_qualifiers node in
-  let type_model =
+  let applicable_attributes =
+    List.filter (Attribute.applies_to_parameter i) attributes
+  and type_qualifiers = parse_type_qualifiers node
+  and type_model =
     match Node.child_by_field_name node "type" with
     | Some n -> parse_type n
     | None when Node.typ node = "variadic_parameter" ->
@@ -687,7 +706,7 @@ and make_function_parameter i node =
         match name with
         | Some name -> name
         | None ->
-            Logs.app (fun m ->
+            Logs.debug (fun m ->
                 m "Unnamed parameter %s decl=%a" (Node.string declarator)
                   Type.pp decl);
             "param_" ^ string_of_int i
@@ -696,18 +715,35 @@ and make_function_parameter i node =
         | Array a -> decay_array_to_pointer a type_qualifiers
         | _ -> decl
       in
-      { id = get_id decl; name; qualifiers = type_qualifiers }
+      {
+        id = get_id decl;
+        name;
+        qualifiers = type_qualifiers;
+        attributes = (if is_pointer decl then applicable_attributes else []);
+      }
   | None when Node.typ node = "variadic_parameter" ->
-      { id = get_id type_model; name = "vararg"; qualifiers = type_qualifiers }
+      {
+        id = get_id type_model;
+        name = "vararg";
+        qualifiers = type_qualifiers;
+        attributes = [];
+      }
   | None
     when Node.typ node = "parameter_declaration"
          && get_id type_model = get_id (get_type_by_identifier "void") ->
-      { id = get_id type_model; name = "()"; qualifiers = type_qualifiers }
+      {
+        id = get_id type_model;
+        name = "()";
+        qualifiers = type_qualifiers;
+        attributes = [];
+      }
   | None ->
       {
         id = get_id type_model;
         name = "param_" ^ string_of_int i;
         qualifiers = type_qualifiers;
+        attributes =
+          (if is_pointer type_model then applicable_attributes else []);
       }
 
 and parse_array_size node =

@@ -71,14 +71,21 @@ type function_parameter = {
   id : int;
   name : string;
   qualifiers : Type_qualifiers.t;
+  attributes : Attribute.t list;
+}
+[@@deriving show]
+
+type function_return = {
+  id : int;
+  qualifiers : Type_qualifiers.t;
+  attributes : Attribute.t list;
 }
 [@@deriving show]
 
 type function_type = {
   id : int;
-  return_type_id : int;
-  return_type_qualifiers : Type_qualifiers.t;
   parameters : function_parameter list;
+  return : function_return;
   attributes : Attribute.t list;
   filename : string;
   agg_id : int option;
@@ -124,4 +131,6 @@ module Map : Map.S with type key = int
 
 type map = t Map.t
 
+val type_id : t -> int
+val type_for_name : string -> map -> t
 val map_to_depsorted_list : map -> (int * t) list

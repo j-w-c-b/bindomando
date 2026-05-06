@@ -11,46 +11,57 @@ open Bindomando_C.Types
 
   module B = struct
     include B
+
   end
 
   module C = struct
     include C
+
   end
 
   module Uc = struct
     include Uc
+
   end
 
   module I = struct
     include I
+
   end
 
   module Ui = struct
     include Ui
+
   end
 
   module L = struct
     include L
+
   end
 
   module Ul = struct
     include Ul
+
   end
 
   module Ll = struct
     include Ll
+
   end
 
   module Ull = struct
     include Ull
+
   end
 
   module Fl = struct
     include Fl
+
   end
 
   module D = struct
     include D
+
   end
 
 (* Function parameter types *)

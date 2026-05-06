@@ -1,7 +1,8 @@
 (external_library "function_example")
 (generate_include_dirs "../lib")
 (include_dirs "%{workspace_root}/test/function/lib")
-(input "#include \"function_example.h\"")
+(input "
+#include \"function_example.h\"")
 (lib_dirs "test/function/lib")
 (log_level app)
 (match_headers "function_example.h")

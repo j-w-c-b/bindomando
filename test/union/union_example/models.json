@@ -729,6 +729,11 @@
       "parameters": {
                       "arg": 10
                     },
+      "parameter_attributes": {
+                                "arg": [
+                                         
+                                       ]
+                              },
       "agg_id": 9
     },
   "20":
@@ -746,6 +751,11 @@
       "parameters": {
                       "arg": 18
                     },
+      "parameter_attributes": {
+                                "arg": [
+                                         
+                                       ]
+                              },
       "agg_id": 16
     }
 }

@@ -39,8 +39,8 @@ let test_fn_with_fn_pointer_arg () =
   Alcotest.(check int) "fn_with_fn_pointer_arg" res 42
 
 let test_fn_with_string () =
-  let res = fn_with_string (Ctypes_std_views.char_ptr_of_string "hello") in
-  Alcotest.(check int) "fn_with_string" res 5
+  Alcotest.(check int) "fn_with_string" 5 (fn_with_string (Some "hello"));
+  Alcotest.(check int) "fn_with_string" 0 (fn_with_string None)
 
 let test_fn_setting_errno () =
   let _res, errno = fn_setting_errno () in
@@ -209,6 +209,11 @@ let test_fn_lwt_jobs_returning_enum_flag_setting_errno () =
         "test_fn_lwt_jobs_returning_enum_flag" arg res)
     args res
 
+let test_fn_expecting_nonnull_string () =
+  Alcotest.(check int)
+    "fn_expecting_nonnull_string" 5
+    (fn_expecting_nonnull_string "hello")
+
 let () =
   let open Alcotest in
   run "Function"
@@ -254,5 +259,7 @@ let () =
             test_fn_lwt_jobs_returning_enum_flag;
           test_case "test_fn_lwt_jobs_returning_enum_flag_setting_errno" `Quick
             test_fn_lwt_jobs_returning_enum_flag_setting_errno;
+          test_case "test_fn_expecting_nonnull_string" `Quick
+            test_fn_expecting_nonnull_string;
         ] );
     ]

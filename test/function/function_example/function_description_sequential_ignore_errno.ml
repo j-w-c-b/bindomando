@@ -19,6 +19,8 @@ module Functions (Foreign : Ctypes.FOREIGN) = struct
   open F
   
 
+  let fn_expecting_nonnull_string = foreign "fn_expecting_nonnull_string" (string @-> returning (int))
+
   let fn_returning_enum_flag = foreign "fn_returning_enum_flag" (int @-> returning (int))
 
   let fn_variadic_print_format = foreign "fn_variadic_print_format" (string @-> string @-> returning (int))
@@ -33,7 +35,7 @@ module Functions (Foreign : Ctypes.FOREIGN) = struct
 
   let fn_with_qualified_arg = foreign "fn_with_qualified_arg" (int @-> returning (int))
 
-  let fn_with_string = foreign "fn_with_string" (F.ptr (const (char)) @-> returning (int))
+  let fn_with_string = foreign "fn_with_string" (string_opt @-> returning (int))
 
   let fn_with_unnamed_arg = foreign "fn_with_unnamed_arg" (int @-> returning (int))
 

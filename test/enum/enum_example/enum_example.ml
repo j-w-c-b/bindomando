@@ -75,6 +75,7 @@ open Bindomando_C.Types
 
   module Typedefed_enum = struct
     include Typedefed_enum
+
   end
 
 (* Function parameter types *)

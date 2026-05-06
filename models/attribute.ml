@@ -9,7 +9,7 @@ type access_mode =
 
 type access = {
   access_mode : access_mode;
-  ref_index : int option;
+  ref_index : int;
   size_index : int option;
 }
 [@@deriving show]
@@ -69,18 +69,13 @@ let parse_int_value node =
   parse_expression_value (Expression.parse node)
 
 let parse_access_attribute = function
-  | access :: [] ->
-      Option.map
-        (fun access_mode ->
-          Access { access_mode; ref_index = None; size_index = None })
-        (parse_access_mode access)
   | [ access; ref_index ] ->
       Option.map
         (fun access_mode ->
           Access
             {
               access_mode;
-              ref_index = parse_int_value ref_index;
+              ref_index = Option.get (parse_int_value ref_index);
               size_index = None;
             })
         (parse_access_mode access)
@@ -90,7 +85,7 @@ let parse_access_attribute = function
           Access
             {
               access_mode;
-              ref_index = parse_int_value ref_index;
+              ref_index = Option.get (parse_int_value ref_index);
               size_index = parse_int_value size_index;
             })
         (parse_access_mode access)
@@ -237,6 +232,81 @@ let parse_attribute node : t option =
             name (Node.string node));
       Some (Other (Node.text node))
 
+let parse_c23_attribute node : t option =
+  Logs.debug (fun m ->
+      m "Parsing attribute node\n%s\n%s" (Node.string node) (Node.text node));
+  let rec _make_string_from_parameter ?(acc = "") p =
+    match Node.typ p with
+    | "identifier" -> acc ^ Node.text p
+    | "concatenated_string" ->
+        Seq.fold_left
+          (fun acc s -> _make_string_from_parameter ~acc s)
+          acc (Node.named_children p)
+    | "string_literal" ->
+        _make_string_from_parameter ~acc (Option.get (Node.named_child p 0))
+    | "escape_sequence" -> acc ^ Node.text p
+    | "string_content" -> acc ^ Node.text p
+    | t -> failwith ("Unexpected string content type " ^ t)
+  in
+
+  let prefix = Option.map Node.text (Node.child_by_field_name node "prefix")
+  and name = Option.map Node.text (Node.child_by_field_name node "name")
+  and parameters =
+    Option.fold ~none:[]
+      ~some:(fun child -> List.of_seq (Node.named_children child))
+      (Node.child_by_field_name node "parameters")
+  in
+  let attr_name =
+    match (prefix, name) with
+    | Some prefix, Some name -> prefix ^ "::" ^ name
+    | None, Some name -> name
+    | _ -> ""
+  in
+
+  match attr_name with
+  | "gnu::access" -> parse_access_attribute parameters
+  | "gnu::counted_by" | "clang::counted_by" -> parse_counted_by parameters
+  | "gnu::deprecated" | "deprecated" ->
+      begin match List.map parse_opt_string_expression parameters with
+      | [] -> Some (Deprecated (None, None))
+      | msg :: [] -> Some (Deprecated (msg, None))
+      | [ msg; replacement ] -> Some (Deprecated (msg, replacement))
+      | msg :: replacement :: rest ->
+          Logs.debug (fun m ->
+              m "Unexpected extra argument to deprecated attr: %a"
+                Format.(
+                  pp_print_list (pp_print_option (fun f n -> fprintf f "%s" n)))
+                rest);
+          Some (Deprecated (msg, replacement))
+      end
+  | "clang::enum_extensibility" -> parse_enum_extensibility parameters
+  | "clang::flag_enum" -> Some Flag_enum
+  | "gnu::format" -> parse_format_attribute parameters
+  | "gnu::malloc" -> parse_malloc_attribute parameters
+  | "gnu::nonnull" -> parse_nonnull_attribute parameters
+  | "gnu::nonnull_if_nonzero" -> parse_nonnull_if_nonzero_attribute parameters
+  | "gnu::nonstring" -> Some Nonstring
+  | "gnu::null_terminated_string_arg" ->
+      parse_null_terminated_string_arg parameters
+  | "gnu::returns_nonnull" -> Some Returns_nonnull
+  | "gnu::warn_unused_result" | "gnu::warn_unused" -> Some Warn_unused_result
+  | "gnu::visibility" -> parse_visibility_attribute parameters
+  | _ ->
+      Logs.err (fun m ->
+          m "FIXME: other %a %s"
+            Format.(pp_print_option pp_print_string)
+            name (Node.string node));
+      Some (Other (Node.text node))
+
+let parse_c23_attributes attrs node =
+  Seq.fold_left
+    (fun acc attribute ->
+      match parse_c23_attribute attribute with
+      | Some attr -> attr :: acc
+      | None -> acc)
+    attrs
+    (Node.named_children_by_type node "attribute")
+
 let parse_attribute_list attrs node =
   Seq.fold_left
     (fun acc attribute ->
@@ -252,9 +322,38 @@ let parse_attribute_specifier attrs node =
     attrs
     (Node.named_children_by_type node "attribute_list")
 
-let parse node =
+let parse ?(attributes = []) node =
+  let attrs =
+    (* GCC-style attributes *)
+    Seq.fold_left
+      (fun acc attribute_specifier ->
+        parse_attribute_specifier acc attribute_specifier)
+      attributes
+      (Node.named_children_by_type node "attribute_specifier")
+  in
   Seq.fold_left
-    (fun acc attribute_specifier ->
-      parse_attribute_specifier acc attribute_specifier)
-    []
-    (Node.named_children_by_type node "attribute_specifier")
+    (* C23+ attributes *)
+    (fun acc attribute_declaration ->
+      parse_c23_attributes acc attribute_declaration)
+    attrs
+    (Node.named_children_by_type node "attribute_declaration")
+
+let applies_to_parameter i = function
+  | Access { ref_index; _ } when ref_index = i + 1 -> true
+  | Counted_by _ -> false
+  | Deprecated _ -> false
+  | Enum_extensibility _ -> false
+  | Flag_enum -> false
+  | Format (_, string_index, _) when string_index = i + 1 -> true
+  | Malloc _ -> false
+  | Nonnull [] -> true
+  | Nonnull l when List.mem (i + 1) l -> true
+  | Nonnull_if_nonzero (arg_index, _, _) when arg_index = i + 1 -> true
+  | Null_terminated_string_arg None -> true
+  | Null_terminated_string_arg (Some n) when n = i + 1 -> true
+  | _ -> false
+
+let applies_to_return = function
+  | Malloc _ -> true
+  | Returns_nonnull -> true
+  | _ -> false

@@ -228,12 +228,12 @@ let odoc_docs _types declarations docs =
       let before = try Str.matched_group 1 m with Not_found -> "" in
 
       begin match Declaration.Map.find symname declarations with
-      | Function { name; _ } -> before ^ "{!Functions." ^ c_to_ocaml name ^ "}"
+      | Function { name; _ } -> before ^ "{!" ^ c_to_ocaml name ^ "}"
       | Macro { name; _ } -> before ^ "{!Constants." ^ c_to_ocaml name ^ "}"
       | Typedef { name; _ } ->
-          before ^ "{!Types." ^ c_to_ocaml_module name ^ ".type-t}"
+          before ^ "{!" ^ c_to_ocaml_module name ^ ".type-t}"
       | Enum { tag; _ } | Struct { tag; _ } | Union { tag; _ } ->
-          before ^ "{!Types." ^ c_to_ocaml tag ^ "}"
+          before ^ "{!" ^ c_to_ocaml tag ^ "}"
       | _ | (exception Not_found) -> m
       end)
   |> Str.global_substitute fncall (fun m ->
@@ -243,21 +243,20 @@ let odoc_docs _types declarations docs =
 
       begin match Declaration.Map.find symname declarations with
       | Function { name; _ } | Macro { name; _ } | Variable { name; _ } ->
-          before ^ "{!Functions." ^ c_to_ocaml name ^ "}()"
+          before ^ "{!" ^ c_to_ocaml name ^ "}()"
       | _ | (exception Not_found) -> m
       end)
   |> Str.global_replace code_span {|[\1]|}
   |> Str.global_substitute sa_re (fun m ->
       let symbol_name = Str.matched_group 2 m in
       match Map.find symbol_name declarations with
-      | Function { name; _ } ->
-          "{b See also} {!Functions." ^ c_to_ocaml name ^ "}"
+      | Function { name; _ } -> "{b See also} {!" ^ c_to_ocaml name ^ "}"
       | Typedef { name; _ } ->
-          "{b See also} {!Types." ^ c_to_ocaml_module name ^ ".type-t}"
+          "{b See also} {!" ^ c_to_ocaml_module name ^ ".type-t}"
       | Variable { name; _ } -> "{b See also} {!" ^ c_to_ocaml name ^ "}"
       | Macro { name; _ } -> "{b See also} {!Constants." ^ c_to_ocaml name ^ "}"
       | Struct { tag; _ } | Union { tag; _ } | Enum { tag; _ } ->
-          "{b See also} {!Types." ^ c_to_ocaml_module tag ^ ".type-t}"
+          "{b See also} {!" ^ c_to_ocaml_module tag ^ ".type-t}"
       | exception Not_found -> "{b See also} " ^ symbol_name)
   |> Str.global_substitute code_block_re (fun m ->
       let key = "BINDOMANDO_CODE_BLOCK_" ^ string_of_int !code_block_count in
@@ -341,11 +340,13 @@ let rec get_agg_id t types =
   | _ -> None
 
 let skip_header filename (config : Config.t) =
-  Option.is_none
-    (List.find_opt
-       (fun re ->
-         try Str.search_forward re filename 0 <> -1 with Not_found -> false)
-       config.match_headers)
+  if filename = "<stdin>" then false
+  else
+    Option.is_none
+      (List.find_opt
+         (fun re ->
+           try Str.search_forward re filename 0 <> -1 with Not_found -> false)
+         config.match_headers)
 
 let skip_declaration t (config : Config.t) =
   let filename = get_filename t and name = get_name t in
@@ -502,13 +503,14 @@ let enum_name : Type.enum_type -> string = function
   | { tag = Some tag; _ } -> "enum_" ^ tag
   | { id; _ } -> "__bindomando_enum_" ^ string_of_int id
 
-let rec qualified_type_string ?(parameter = false) ?erase_module_id types
-    _qualifiers t =
+let rec qualified_type_string ?(parameter = false) ?attributes ?erase_module_id
+    types _qualifiers t =
   let open Type in
   match t with
   | Type.Array { type_id; _ } ->
       Format.sprintf "%s carray"
-        (qualified_type_string ?erase_module_id types Type.Type_qualifiers.none
+        (qualified_type_string ?erase_module_id ?attributes types
+           Type.Type_qualifiers.none
            (Type.Map.find type_id types))
   | Enum e when parameter && is_flag_enum t types ->
       c_to_ocaml_module (enum_name e) ^ ".t list"
@@ -545,9 +547,9 @@ let rec qualified_type_string ?(parameter = false) ?erase_module_id types
   | Function_type t ->
       String.concat " -> "
         (List.rev
-           (qualified_type_string ?erase_module_id types
-              t.return_type_qualifiers
-              (Type.Map.find t.return_type_id types)
+           (qualified_type_string ?erase_module_id ?attributes types
+              t.return.qualifiers
+              (Type.Map.find t.return.id types)
            :: List.rev
                 (List.map
                    (fun (p : Type.function_parameter) ->
@@ -555,9 +557,23 @@ let rec qualified_type_string ?(parameter = false) ?erase_module_id types
                        (Type.Map.find p.id types))
                    t.parameters)))
   | Pointer { type_id; qualifiers; _ } ->
-      qualified_type_string (*?erase_module_id*) types qualifiers
-        (Type.Map.find type_id types)
-      ^ " ptr"
+      let pointee =
+        qualified_type_string (*?erase_module_id*)
+          ?attributes types qualifiers
+          (Type.Map.find type_id types)
+      and is_string =
+        List.exists
+          (function
+            | Attribute.Null_terminated_string_arg _ -> true | _ -> false)
+          (Option.fold ~none:[] ~some:Fun.id attributes)
+      and is_non_null =
+        List.exists
+          (function Attribute.Nonnull _ -> true | _ -> false)
+          (Option.fold ~none:[] ~some:Fun.id attributes)
+      in
+      if is_string && is_non_null then "string"
+      else if is_string then "string option"
+      else pointee ^ " ptr"
   | (Type_identifier { name; _ } | Typedef { name; _ })
     when is_posix_extension name ->
       identifier_ocaml_type name
@@ -585,19 +601,19 @@ let rec qualified_type_string ?(parameter = false) ?erase_module_id types
           if id = erase_id then "t union" else default_name)
         erase_module_id
 
-let rec qualified_type_value_string ?(parameter = false) ?erase_module_id config
-    types qualifiers t =
+let rec qualified_type_value_string ?(parameter = false) ?attributes
+    ?erase_module_id config types qualifiers t =
   let skipped_def = skip_type t config in
   let base_name =
     match t with
     | Type.Array { type_id; size = Some s; _ } ->
         Format.sprintf "array %d (%s)" s
-          (qualified_type_value_string ?erase_module_id config types
+          (qualified_type_value_string ?erase_module_id ?attributes config types
              Type.Type_qualifiers.none
              (Type.Map.find type_id types))
     | Type.Array { type_id; _ } ->
         Format.sprintf "F.ptr (%s)"
-          (qualified_type_value_string ?erase_module_id config types
+          (qualified_type_value_string ?erase_module_id ?attributes config types
              Type.Type_qualifiers.none
              (Type.Map.find type_id types))
     | Enum e when parameter && is_flag_enum t types ->
@@ -611,8 +627,8 @@ let rec qualified_type_value_string ?(parameter = false) ?erase_module_id config
           (List.rev
              (("returning ("
               ^ qualified_type_value_string ?erase_module_id config types
-                  t.return_type_qualifiers
-                  (Type.Map.find t.return_type_id types)
+                  t.return.qualifiers
+                  (Type.Map.find t.return.id types)
               ^ ")")
              :: List.rev
                   (List.map
@@ -621,10 +637,23 @@ let rec qualified_type_value_string ?(parameter = false) ?erase_module_id config
                          p.qualifiers (Type.Map.find p.id types))
                      t.parameters)))
     | Pointer { type_id; qualifiers; _ } ->
-        "F.ptr ("
-        ^ qualified_type_value_string ?erase_module_id config types qualifiers
+        let pointee =
+          qualified_type_value_string ?erase_module_id ?attributes config types
+            qualifiers
             (Type.Map.find type_id types)
-        ^ ")"
+        and is_string =
+          List.exists
+            (function
+              | Attribute.Null_terminated_string_arg _ -> true | _ -> false)
+            (Option.fold ~none:[] ~some:Fun.id attributes)
+        and is_non_null =
+          List.exists
+            (function Attribute.Nonnull _ -> true | _ -> false)
+            (Option.fold ~none:[] ~some:Fun.id attributes)
+        in
+        if is_string && is_non_null then "string"
+        else if is_string then "string_opt"
+        else "F.ptr (" ^ pointee ^ ")"
     | Struct { tag = Some t; _ } when is_posix_time2_extension t ->
         "(" ^ String.capitalize_ascii t ^ ".t)"
     | Struct { id; tag = Some t; _ } ->
@@ -677,8 +706,8 @@ let rec qualified_type_value_string ?(parameter = false) ?erase_module_id config
               Type.Map.find underlying_type_id types
           | err -> Format.kasprintf failwith "Invalid enum %a" Type.pp err
         in
-        qualified_type_value_string ~parameter ?erase_module_id config types
-          qualifiers underlying_type
+        qualified_type_value_string ~parameter ?erase_module_id ?attributes
+          config types qualifiers underlying_type
     | Typedef { name; _ } -> c_to_ocaml_module name ^ ".t"
   in
   if qualifiers.const then Format.sprintf "const (%s)" base_name else base_name
@@ -835,6 +864,64 @@ let match_policies policies name =
     policies
   |> Option.get
 
+let parameter_attributes_to_jingoo attributes =
+  Tlist
+    (List.fold_left
+       (fun acc (attr : Attribute.t) ->
+         match attr with
+         | Access { access_mode; ref_index; size_index = None } ->
+             Tobj
+               [
+                 ("name", Tstr "access");
+                 ( "access_mode",
+                   Format.kasprintf box_string "%a" Attribute.pp_access_mode
+                     access_mode );
+                 ("ref_index", box_int ref_index);
+               ]
+             :: acc
+         | Access { access_mode; ref_index; size_index = Some size_index } ->
+             Tobj
+               [
+                 ("name", Tstr "access");
+                 ( "access_mode",
+                   Format.kasprintf box_string "%a" Attribute.pp_access_mode
+                     access_mode );
+                 ("ref_index", Tint ref_index);
+                 ("size_index", Tint size_index);
+               ]
+             :: acc
+         | Format (archetype, string_index, first_to_check) ->
+             Tobj
+               [
+                 ("name", Tstr "format");
+                 ("archetype", Tstr archetype);
+                 ("string_index", Tint string_index);
+                 ("first_to_check", Tint first_to_check);
+               ]
+             :: acc
+         | Nonnull _ -> Tobj [ ("name", Tstr "nonnull") ] :: acc
+         | Nonnull_if_nonzero (arg_index, arg2_index, None) ->
+             Tobj
+               [
+                 ("name", Tstr "nonnull_if_nonzero");
+                 ("arg_index", Tint arg_index);
+                 ("arg2_index", Tint arg2_index);
+               ]
+             :: acc
+         | Nonnull_if_nonzero (arg_index, arg2_index, Some arg3_index) ->
+             Tobj
+               [
+                 ("name", Tstr "nonnull_if_nonzero");
+                 ("arg_index", Tint arg_index);
+                 ("arg2_index", Tint arg2_index);
+                 ("arg3_index", Tint arg3_index);
+               ]
+             :: acc
+         | Null_terminated_string_arg _ ->
+             Tobj [ ("name", Tstr "null_terminated_string_arg") ] :: acc
+         | _ -> acc)
+       [] attributes)
+
 let get_concurrency_policy (config : Config.t) name =
   let policies =
     [
@@ -890,6 +977,12 @@ let function_to_jingoo config types declarations ?definition
              (fun (p : Type.function_parameter) ->
                (c_to_ocaml p.name, Tint p.id))
              ft.parameters) );
+      ( "parameter_attributes",
+        Tobj
+          (List.map
+             (fun (p : Type.function_parameter) ->
+               (c_to_ocaml p.name, parameter_attributes_to_jingoo p.attributes))
+             ft.parameters) );
       ( "docs",
         Option.fold ~none:Tnull
           ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -909,41 +1002,41 @@ let standard_function_declaration_to_jingoo types declarations config
            is_flag_enum (Type.Map.find p.id types) types)
          ft.parameters)
   and has_enum_flag_return_type =
-    is_flag_enum (Type.Map.find ft.return_type_id types) types
+    is_flag_enum (Type.Map.find ft.return.id types) types
   and is_lwt =
     match get_concurrency_policy config f.name with
     | `Lwt_jobs | `Lwt_preemptive -> true
     | _ -> false
   and return_errno = get_errno_policy config f.name = `Return_errno in
   let return_type, return_type_value =
-    let return_typ = Type.Map.find ft.return_type_id types in
+    let return_typ = Type.Map.find ft.return.id types in
     match (return_errno, is_lwt) with
     | false, false ->
-        ( qualified_type_string ~parameter:true types ft.return_type_qualifiers
+        ( qualified_type_string ~parameter:true types ft.return.qualifiers
             return_typ,
           qualified_type_value_string ~parameter:true config types
-            ft.return_type_qualifiers return_typ )
+            ft.return.qualifiers return_typ )
     | false, true ->
         ( "("
-          ^ qualified_type_string ~parameter:true types
-              ft.return_type_qualifiers return_typ
+          ^ qualified_type_string ~parameter:true types ft.return.qualifiers
+              return_typ
           ^ ") Lwt.t",
           qualified_type_value_string ~parameter:true config types
-            ft.return_type_qualifiers return_typ )
+            ft.return.qualifiers return_typ )
     | true, false ->
         ( "("
-          ^ qualified_type_string ~parameter:true types
-              ft.return_type_qualifiers return_typ
+          ^ qualified_type_string ~parameter:true types ft.return.qualifiers
+              return_typ
           ^ " * int)",
           qualified_type_value_string ~parameter:true config types
-            ft.return_type_qualifiers return_typ )
+            ft.return.qualifiers return_typ )
     | true, true ->
         ( "("
-          ^ qualified_type_string ~parameter:true types
-              ft.return_type_qualifiers return_typ
+          ^ qualified_type_string ~parameter:true types ft.return.qualifiers
+              return_typ
           ^ " * int) Lwt.t",
           qualified_type_value_string ~parameter:true config types
-            ft.return_type_qualifiers return_typ )
+            ft.return.qualifiers return_typ )
   in
   let parameter_types, parameter_type_values =
     List.split
@@ -951,9 +1044,10 @@ let standard_function_declaration_to_jingoo types declarations config
          (fun (p : Type.function_parameter) ->
            let ptype = Type.Map.find p.id types in
            (* FIXME: ignoring type qualifiers because ctypes throw No match *)
-           ( qualified_type_string ~parameter:true types
-               Models.Type.Type_qualifiers.none ptype,
-             qualified_type_value_string ~parameter:true config types
+           ( qualified_type_string ~parameter:true ~attributes:p.attributes
+               types Models.Type.Type_qualifiers.none ptype,
+             qualified_type_value_string ~parameter:true
+               ~attributes:p.attributes config types
                Models.Type.Type_qualifiers.none ptype ))
          ft.parameters)
   in
@@ -979,7 +1073,7 @@ let standard_function_declaration_to_jingoo types declarations config
                | _ -> c_to_ocaml p.name)
              ft.parameters
          and unwrap_ret =
-           let rtype = Type.Map.find ft.return_type_id types in
+           let rtype = Type.Map.find ft.return.id types in
            let prefix = if is_lwt then "|> Lwt.map" else "|>" in
            let read_result =
              if has_enum_flag_return_type then
@@ -1018,30 +1112,29 @@ let variadic_function_declaration_to_jingoo types declarations config
     (f : Declaration.function_declaration) (ft : Type.function_type)
     (_, start_index, first_to_check) =
   let return_type, return_type_value =
-    let return_typ = Type.Map.find ft.return_type_id types in
+    let return_typ = Type.Map.find ft.return.id types in
     match
       (get_errno_policy config f.name, get_concurrency_policy config f.name)
     with
     | `Ignore_errno, `Sequential | `Ignore_errno, `Unlocked ->
-        ( qualified_type_string types ft.return_type_qualifiers return_typ,
-          qualified_type_value_string config types ft.return_type_qualifiers
+        ( qualified_type_string types ft.return.qualifiers return_typ,
+          qualified_type_value_string config types ft.return.qualifiers
             return_typ )
     | `Ignore_errno, _ ->
-        ( qualified_type_string types ft.return_type_qualifiers return_typ
-          ^ " Lwt.t",
-          qualified_type_value_string config types ft.return_type_qualifiers
+        ( qualified_type_string types ft.return.qualifiers return_typ ^ " Lwt.t",
+          qualified_type_value_string config types ft.return.qualifiers
             return_typ )
     | `Return_errno, `Sequential | `Return_errno, `Unlocked ->
         ( "("
-          ^ qualified_type_string types ft.return_type_qualifiers return_typ
+          ^ qualified_type_string types ft.return.qualifiers return_typ
           ^ " * int)",
-          qualified_type_value_string config types ft.return_type_qualifiers
+          qualified_type_value_string config types ft.return.qualifiers
             return_typ )
     | `Return_errno, _ ->
         ( "("
-          ^ qualified_type_string types ft.return_type_qualifiers return_typ
+          ^ qualified_type_string types ft.return.qualifiers return_typ
           ^ " * int) Lwt.t",
-          qualified_type_value_string config types ft.return_type_qualifiers
+          qualified_type_value_string config types ft.return.qualifiers
             return_typ )
   in
   let parameter_types, parameter_type_values =
@@ -1237,6 +1330,7 @@ let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
     | Some t -> skip_type (Typedef t) config
     | None -> skip_type (Enum e) config
   in
+  Logs.debug (fun m -> m "%s: name=%s skip_type=%B" __FUNCTION__ name skip);
   Tobj
     [
       ("MODEL_TYPE", Tstr "Enum");
@@ -1341,6 +1435,12 @@ let function_pointer_type_to_jingoo types _declarations config
           (List.map
              (fun (p : Type.function_parameter) ->
                (c_to_ocaml p.name, Tint p.id))
+             parameters) );
+      ( "parameter_attributes",
+        Tobj
+          (List.map
+             (fun (p : Type.function_parameter) ->
+               (c_to_ocaml p.name, parameter_attributes_to_jingoo p.attributes))
              parameters) );
       ("agg_id", Option.fold ~none:Tnull ~some:box_int agg_id);
     ]
@@ -1530,6 +1630,13 @@ let rec typedef_type_to_jingoo (types : Type.map)
                  (fun (p : Type.function_parameter) ->
                    (c_to_ocaml p.name, Tint p.id))
                  parameters) );
+          ( "parameter_attributes",
+            Tobj
+              (List.map
+                 (fun (p : Type.function_parameter) ->
+                   ( c_to_ocaml p.name,
+                     parameter_attributes_to_jingoo p.attributes ))
+                 parameters) );
           ( "docs",
             Option.fold ~none:Tnull
               ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -1568,6 +1675,13 @@ let rec typedef_type_to_jingoo (types : Type.map)
               (List.map
                  (fun (p : Type.function_parameter) ->
                    (c_to_ocaml p.name, Tint p.id))
+                 parameters) );
+          ( "parameter_attributes",
+            Tobj
+              (List.map
+                 (fun (p : Type.function_parameter) ->
+                   ( c_to_ocaml p.name,
+                     parameter_attributes_to_jingoo p.attributes ))
                  parameters) );
           ( "docs",
             Option.fold ~none:Tnull

@@ -468,6 +468,7 @@ open Bindomando_C.Types
       let field this value =
         setf this Fields.field value
     end
+
   end
 
   module Then_typedefed = struct
@@ -493,10 +494,12 @@ open Bindomando_C.Types
       let field this value =
         setf this Fields.field value
     end
+
   end
 
   module Tag_declared_then_tyedpef_then_fields_typedef = struct
     include Tag_declared_then_tyedpef_then_fields_typedef
+
   end
 
 (* Function parameter types *)

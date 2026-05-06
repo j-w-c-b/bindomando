@@ -43,6 +43,13 @@ open Bindomando_C.Types
 
 (* Function parameter types *)
 
+module Function_fn_expecting_nonnull_string = struct
+  module P = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+end
+
 module Function_fn_lwt_job = struct
 end
 
@@ -210,6 +217,8 @@ open Bindomando_C.Functions_sequential_return_errno
 open Bindomando_C.Functions_sequential_ignore_errno
 
 (* Functions *)
+
+let fn_expecting_nonnull_string p = (fn_expecting_nonnull_string p)
 
 let fn_lwt_job () = (fn_lwt_job ()).lwt
 

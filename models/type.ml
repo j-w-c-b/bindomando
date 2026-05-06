@@ -80,14 +80,21 @@ type function_parameter = {
   id : int;
   name : string;
   qualifiers : Type_qualifiers.t;
+  attributes : Attribute.t list;
+}
+[@@deriving show]
+
+type function_return = {
+  id : int;
+  qualifiers : Type_qualifiers.t;
+  attributes : Attribute.t list;
 }
 [@@deriving show]
 
 type function_type = {
   id : int;
-  return_type_id : int;
-  return_type_qualifiers : Type_qualifiers.t;
   parameters : function_parameter list;
+  return : function_return;
   attributes : Attribute.t list;
   filename : string;
   agg_id : int option;
@@ -132,6 +139,30 @@ module Map = Map.Make (Int)
 type map = t Map.t
 
 module Int_set = Set.Make (Int)
+
+let type_id = function
+  | Array { id; _ }
+  | Enum { id; _ }
+  | Struct { id; _ }
+  | Union { id; _ }
+  | Type_identifier { id; _ }
+  | Function_block { id; _ }
+  | Function_pointer { id; _ }
+  | Typedef { id; _ }
+  | Pointer { id; _ }
+  | Function_type { id; _ } ->
+      id
+
+let type_for_name type_name types =
+  snd
+    (Map.find_first
+       (fun id ->
+         match Map.find id types with
+         | (Typedef { name; _ } | Type_identifier { name; _ })
+           when type_name = name ->
+             true
+         | _ -> false)
+       types)
 
 let map_to_depsorted_list types =
   let rec compare_key ?(deps = Int_set.empty) = function

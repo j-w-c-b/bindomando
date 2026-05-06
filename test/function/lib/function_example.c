@@ -39,11 +39,6 @@ int fn_with_fn_pointer_arg(int (*fn)(int))
     return (*fn)(0);
 }
 
-int fn_with_string(const char *str)
-{
-    return strlen(str);
-}
-
 void fn_setting_errno(void)
 {
     errno = 1;
@@ -159,4 +154,18 @@ flag fn_lwt_jobs_returning_enum_flag_setting_errno(flag f)
 {
     errno = 7;
     return f;
+}
+
+int fn_with_string(const char *str)
+{
+    if (str != NULL) {
+        return strlen(str);
+    } else {
+        return 0;
+    }
+}
+
+int fn_expecting_nonnull_string(const char *p)
+{
+    return strlen(p);
 }

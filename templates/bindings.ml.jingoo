@@ -152,7 +152,13 @@ open Bindomando_C.Types
     module Fields = {{target.module}}.Fields
 
     {{field_accessors(target)}}
+    {%- endif -%}
+
+    {%- if target.flag_enum %}
+    let read = {{target.module}}.read
+    let write = {{target.module}}.write
     {%- endif %}
+
   end
   {%- endif %}
 

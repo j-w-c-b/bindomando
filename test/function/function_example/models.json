@@ -5,7 +5,32 @@
       "MODEL_TYPE": "Typedef",
       "type": "Flag.t",
       "type_value": "Flag.t",
-      "type_id": 29
+      "type_id": 27
+    },
+  "fn_expecting_nonnull_string":
+    {
+      "MODEL_TYPE": "Function",
+      "name": "fn_expecting_nonnull_string",
+      "type": "string -> int",
+      "type_value": "string @-> returning (int)",
+      "concurrency_policy": "sequential",
+      "errno_policy": "ignore_errno",
+      "deprecated": null,
+      "parameters": {
+                      "p": 32
+                    },
+      "parameter_attributes":
+        {
+          "p": [
+                 {
+                   "name": "nonnull"
+                 },
+                 {
+                   "name": "null_terminated_string_arg"
+                 }
+               ]
+        },
+      "docs": null
     },
   "fn_lwt_job":
     {
@@ -19,6 +44,11 @@
       "parameters": {
                       "()": 2
                     },
+      "parameter_attributes": {
+                                "()": [
+                                        
+                                      ]
+                              },
       "docs": null
     },
   "fn_lwt_job_setting_errno":
@@ -33,6 +63,11 @@
       "parameters": {
                       "()": 2
                     },
+      "parameter_attributes": {
+                                "()": [
+                                        
+                                      ]
+                              },
       "docs": null
     },
   "fn_lwt_job_variadic_print_format":
@@ -47,9 +82,24 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 18,
-                      "vararg": 16
+                      "fmt": 16,
+                      "vararg": 14
                     },
+      "parameter_attributes":
+        {
+          "fmt":
+            [
+              {
+                "name": "format",
+                "archetype": "__printf__",
+                "string_index": 1,
+                "first_to_check": 2
+              }
+            ],
+          "vararg": [
+                      
+                    ]
+        },
       "docs": null
     },
   "fn_lwt_job_variadic_print_format_setting_errno":
@@ -64,9 +114,24 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 24,
-                      "vararg": 16
+                      "fmt": 22,
+                      "vararg": 14
                     },
+      "parameter_attributes":
+        {
+          "fmt":
+            [
+              {
+                "name": "format",
+                "archetype": "__printf__",
+                "string_index": 1,
+                "first_to_check": 2
+              }
+            ],
+          "vararg": [
+                      
+                    ]
+        },
       "docs": null
     },
   "fn_lwt_jobs_returning_enum_flag":
@@ -81,8 +146,13 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "f": 29
+                      "f": 27
                     },
+      "parameter_attributes": {
+                                "f": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_lwt_jobs_returning_enum_flag_setting_errno":
@@ -97,8 +167,13 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "f": 29
+                      "f": 27
                     },
+      "parameter_attributes": {
+                                "f": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_lwt_preemptive":
@@ -113,6 +188,11 @@
       "parameters": {
                       "()": 2
                     },
+      "parameter_attributes": {
+                                "()": [
+                                        
+                                      ]
+                              },
       "docs": null
     },
   "fn_lwt_preemptive_setting_errno":
@@ -127,6 +207,11 @@
       "parameters": {
                       "()": 2
                     },
+      "parameter_attributes": {
+                                "()": [
+                                        
+                                      ]
+                              },
       "docs": null
     },
   "fn_lwt_preemptive_variadic_print_format":
@@ -141,9 +226,24 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 20,
-                      "vararg": 16
+                      "fmt": 18,
+                      "vararg": 14
                     },
+      "parameter_attributes":
+        {
+          "fmt":
+            [
+              {
+                "name": "format",
+                "archetype": "__printf__",
+                "string_index": 1,
+                "first_to_check": 2
+              }
+            ],
+          "vararg": [
+                      
+                    ]
+        },
       "docs": null
     },
   "fn_lwt_preemptive_variadic_print_format_setting_errno":
@@ -158,9 +258,24 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 26,
-                      "vararg": 16
+                      "fmt": 24,
+                      "vararg": 14
                     },
+      "parameter_attributes":
+        {
+          "fmt":
+            [
+              {
+                "name": "format",
+                "archetype": "__printf__",
+                "string_index": 1,
+                "first_to_check": 2
+              }
+            ],
+          "vararg": [
+                      
+                    ]
+        },
       "docs": null
     },
   "fn_returning_enum_flag":
@@ -175,8 +290,13 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "f": 29
+                      "f": 27
                     },
+      "parameter_attributes": {
+                                "f": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_setting_errno":
@@ -191,6 +311,11 @@
       "parameters": {
                       "()": 2
                     },
+      "parameter_attributes": {
+                                "()": [
+                                        
+                                      ]
+                              },
       "docs": null
     },
   "fn_variadic_print_format":
@@ -205,9 +330,24 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 15,
-                      "vararg": 16
+                      "fmt": 13,
+                      "vararg": 14
                     },
+      "parameter_attributes":
+        {
+          "fmt":
+            [
+              {
+                "name": "format",
+                "archetype": "__printf__",
+                "string_index": 1,
+                "first_to_check": 2
+              }
+            ],
+          "vararg": [
+                      
+                    ]
+        },
       "docs": null
     },
   "fn_variadic_print_format_setting_errno":
@@ -222,9 +362,24 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "fmt": 22,
-                      "vararg": 16
+                      "fmt": 20,
+                      "vararg": 14
                     },
+      "parameter_attributes":
+        {
+          "fmt":
+            [
+              {
+                "name": "format",
+                "archetype": "__printf__",
+                "string_index": 1,
+                "first_to_check": 2
+              }
+            ],
+          "vararg": [
+                      
+                    ]
+        },
       "docs": null
     },
   "fn_with_enum_flag":
@@ -239,8 +394,13 @@
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "f": 29
+                      "f": 27
                     },
+      "parameter_attributes": {
+                                "f": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_with_enum_flag_setting_errno":
@@ -255,8 +415,13 @@
       "errno_policy": "return_errno",
       "deprecated": null,
       "parameters": {
-                      "f": 29
+                      "f": 27
                     },
+      "parameter_attributes": {
+                                "f": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_with_fn_pointer_arg":
@@ -271,6 +436,11 @@
       "parameters": {
                       "fn": 9
                     },
+      "parameter_attributes": {
+                                "fn": [
+                                        
+                                      ]
+                              },
       "docs": null
     },
   "fn_with_named_arg":
@@ -285,6 +455,11 @@
       "parameters": {
                       "i": 1
                     },
+      "parameter_attributes": {
+                                "i": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_with_pointer_arg":
@@ -299,6 +474,11 @@
       "parameters": {
                       "i": 7
                     },
+      "parameter_attributes": {
+                                "i": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_with_qualified_arg":
@@ -313,20 +493,33 @@
       "parameters": {
                       "i": 1
                     },
+      "parameter_attributes": {
+                                "i": [
+                                       
+                                     ]
+                              },
       "docs": null
     },
   "fn_with_string":
     {
       "MODEL_TYPE": "Function",
       "name": "fn_with_string",
-      "type": "char ptr -> int",
-      "type_value": "F.ptr (const (char)) @-> returning (int)",
+      "type": "string option -> int",
+      "type_value": "string_opt @-> returning (int)",
       "concurrency_policy": "sequential",
       "errno_policy": "ignore_errno",
       "deprecated": null,
       "parameters": {
-                      "some_str": 12
+                      "some_str": 30
                     },
+      "parameter_attributes":
+        {
+          "some_str": [
+                        {
+                          "name": "null_terminated_string_arg"
+                        }
+                      ]
+        },
       "docs": null
     },
   "fn_with_unnamed_arg":
@@ -341,6 +534,11 @@
       "parameters": {
                       "param_0": 1
                     },
+      "parameter_attributes": {
+                                "param_0": [
+                                             
+                                           ]
+                              },
       "docs": null
     },
   "simple_fn":
@@ -355,6 +553,11 @@
       "parameters": {
                       "()": 2
                     },
+      "parameter_attributes": {
+                                "()": [
+                                        
+                                      ]
+                              },
       "docs": null
     },
   "simple_fn_no_explicit_void":
@@ -369,6 +572,11 @@
       "parameters": {
                       "()": 2
                     },
+      "parameter_attributes": {
+                                "()": [
+                                        
+                                      ]
+                              },
       "docs": null
     }
 },
@@ -399,10 +607,10 @@
                         
                       ]
     },
-  "11":
+  "12":
     {
       "MODEL_TYPE": "Type_identifier",
-      "id": 11,
+      "id": 12,
       "c_name": "char",
       "name": "char",
       "type": "char",
@@ -412,10 +620,10 @@
                         
                       ]
     },
-  "16":
+  "14":
     {
       "MODEL_TYPE": "Type_identifier",
-      "id": 16,
+      "id": 14,
       "c_name": "...",
       "name": "...",
       "type": "...",
@@ -436,14 +644,14 @@
       "skip": false,
       "agg_id": null
     },
-  "29":
+  "27":
     {
       "MODEL_TYPE": "Enum",
-      "id": 29,
+      "id": 27,
       "c_name": "flag",
       "name": "flag",
       "skip": false,
-      "typedef": 29,
+      "typedef": 27,
       "tag": null,
       "type": "Flag.t",
       "module": "Flag",
@@ -487,6 +695,11 @@
       "parameters": {
                       "param_0": 1
                     },
+      "parameter_attributes": {
+                                "param_0": [
+                                             
+                                           ]
+                              },
       "agg_id": null
     }
 }

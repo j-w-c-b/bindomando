@@ -143,6 +143,9 @@ module {{model.module}} : sig
     end
 
     {{field_accessors(target, typedef=true)}}
+    {%- elif target.flag_enum && not target.skip %}
+    val read : {{target.underlying_type}} -> t list
+    val write : t list -> {{target.underlying_type}}
     {%- endif %}
   end
   {%- endif %}

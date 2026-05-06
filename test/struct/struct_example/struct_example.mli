@@ -242,6 +242,11 @@ module Struct_tagged_with_inline_fn_ptr : sig
   "parameters": {
                   "arg": 10
                 },
+  "parameter_attributes": {
+                            "arg": [
+                                     
+                                   ]
+                          },
   "agg_id": 9
 } *) Field_types.Fun.t -> 
     t structure
@@ -434,6 +439,11 @@ module Struct_tagged_with_everything : sig
   "parameters": {
                   "arg": 18
                 },
+  "parameter_attributes": {
+                            "arg": [
+                                     
+                                   ]
+                          },
   "agg_id": 16
 } *) Field_types.Fun.t -> (* parameter nested_with_array has type {
   "MODEL_TYPE": "Struct",
