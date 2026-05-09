@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stdlib.h>
 
 int simple_fn(void);
 int simple_fn_no_explicit_void();
@@ -40,14 +41,32 @@ flag fn_lwt_jobs_returning_enum_flag_setting_errno(flag f);
 #endif
 
 #if __has_c_attribute(gnu::null_terminated_string_arg)
-#define NULL_TERMINATED_STRING_ARG [[gnu::null_terminated_string_arg]]
+#define NULL_TERMINATED_STRING_ARG(...) \
+    [[gnu::null_terminated_string_arg __VA_OPT__((__VA_ARGS__))]]
 #else
-#define NULL_TERMINATED_STRING_ARG /**/
+#define NULL_TERMINATED_STRING_ARG(...) /**/
 #endif
 
-NULL_TERMINATED_STRING_ARG
+NULL_TERMINATED_STRING_ARG()
 int fn_with_string(const char *some_str);
 
 NONNULL
-NULL_TERMINATED_STRING_ARG
+NULL_TERMINATED_STRING_ARG()
 int fn_expecting_nonnull_string(const char *p);
+
+#if __has_c_attribute(gnu::access)
+#define ACCESS(access_mode, ref_index, ...) \
+    [[gnu::access(access_mode, ref_index __VA_OPT__(, ) __VA_ARGS__)]]
+#else
+#define ACCESS(access_mode, ref_index, ...) /**/
+#endif
+
+ACCESS(read_only, 1, 2)
+int fn_with_array_arg(const int *p, size_t count);
+
+ACCESS(read_only, 1, 2)
+NULL_TERMINATED_STRING_ARG(3)
+bool fn_with_bool_array_and_string_arg(const bool *p, size_t count, const char *str);
+
+ACCESS(read_only, 1, 2)
+int fn_with_array_arg_setting_errno(const int *p, size_t count);

@@ -264,7 +264,18 @@ let parse_c23_attribute node : t option =
   in
 
   match attr_name with
-  | "gnu::access" -> parse_access_attribute parameters
+  | "gnu::access" ->
+      Logs.debug (fun m ->
+          m "Parsing attributes for gnu::access: %a %a"
+            Format.(
+              pp_print_list ~pp_sep:pp_print_space (fun f n ->
+                  Format.fprintf f "%s" (Node.string n)))
+            parameters
+            Format.(
+              pp_print_list ~pp_sep:pp_print_space (fun f n ->
+                  Format.fprintf f "%s" (Node.text n)))
+            parameters);
+      parse_access_attribute parameters
   | "gnu::counted_by" | "clang::counted_by" -> parse_counted_by parameters
   | "gnu::deprecated" | "deprecated" ->
       begin match List.map parse_opt_string_expression parameters with

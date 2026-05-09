@@ -27,8 +27,8 @@ open Bindomando_C.Types
       and type u = int
   end
 
-  module Function_pointer_9 : sig
-    include module type of Function_pointer_9
+  module Function_pointer_641 : sig
+    include module type of Function_pointer_641
     (** @inline *)
 
     module Ptr : sig
@@ -92,6 +92,15 @@ end
 module Function_fn_variadic_print_format_setting_errno : sig
 end
 
+module Function_fn_with_array_arg : sig
+end
+
+module Function_fn_with_array_arg_setting_errno : sig
+end
+
+module Function_fn_with_bool_array_and_string_arg : sig
+end
+
 module Function_fn_with_enum_flag : sig
   module F : sig
     include module type of Flag
@@ -106,7 +115,7 @@ end
 
 module Function_fn_with_fn_pointer_arg : sig
   module Fn : sig
-    include module type of Function_pointer_9
+    include module type of Function_pointer_641
   end
 end
 
@@ -180,13 +189,22 @@ val fn_variadic_print_format : ('a, Format.formatter, unit,int) format4-> 'a
 val fn_variadic_print_format_setting_errno : ('a, Format.formatter, unit,(int * int)) format4-> 'a 
   (**  [fn_variadic_print_format_setting_errno fmt vararg]*)
 
+val fn_with_array_arg : ((int) list) -> int 
+  (**  [fn_with_array_arg p count]*)
+
+val fn_with_array_arg_setting_errno : ((int) list) -> (int * int) 
+  (**  [fn_with_array_arg_setting_errno p count]*)
+
+val fn_with_bool_array_and_string_arg : ((bool) list) -> string option -> bool 
+  (**  [fn_with_bool_array_and_string_arg p count str]*)
+
 val fn_with_enum_flag : Flag.t list -> int 
   (**  [fn_with_enum_flag f]*)
 
 val fn_with_enum_flag_setting_errno : Flag.t list -> (int * int) 
   (**  [fn_with_enum_flag_setting_errno f]*)
 
-val fn_with_fn_pointer_arg : Function_pointer_9.t -> int 
+val fn_with_fn_pointer_arg : Function_pointer_641.t -> int 
   (**  [fn_with_fn_pointer_arg fn]*)
 
 val fn_with_named_arg : int -> int 

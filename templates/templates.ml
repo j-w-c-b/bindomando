@@ -2,6 +2,32 @@ open Jingoo.Jg_types
 open Models
 module Jingoo_utils = Jingoo_utils
 
+let rec pointee_type types t =
+  let open Type in
+  match t with
+  | Pointer { type_id; _ } -> Type.Map.find type_id types
+  | Typedef { type_id; _ } -> pointee_type types (Type.Map.find type_id types)
+  | _ -> Format.kasprintf failwith "Not a pointer type: %a" Type.pp t
+
+let find_input_array_parameters parameters =
+  snd
+    (List.fold_left
+       (fun (index, acc) (parameter : Type.function_parameter) ->
+         match
+           List.find_map
+             (function
+               | Attribute.Access
+                   { access_mode; size_index = Some size_index; _ }
+                 when access_mode = Read_only || access_mode = Read_write ->
+                   Some size_index
+               | _ -> None)
+             parameter.attributes
+         with
+         | Some access_attr ->
+             (index + 1, (index, access_attr, parameter) :: acc)
+         | None -> (index + 1, acc))
+       (1, []) parameters)
+
 let typedef_for_type id types =
   match
     List.find_opt
@@ -1007,7 +1033,8 @@ let standard_function_declaration_to_jingoo types declarations config
     match get_concurrency_policy config f.name with
     | `Lwt_jobs | `Lwt_preemptive -> true
     | _ -> false
-  and return_errno = get_errno_policy config f.name = `Return_errno in
+  and return_errno = get_errno_policy config f.name = `Return_errno
+  and in_array_parameters = find_input_array_parameters ft.parameters in
   let return_type, return_type_value =
     let return_typ = Type.Map.find ft.return.id types in
     match (return_errno, is_lwt) with
@@ -1040,27 +1067,58 @@ let standard_function_declaration_to_jingoo types declarations config
   in
   let parameter_types, parameter_type_values =
     List.split
-      (List.map
-         (fun (p : Type.function_parameter) ->
+      (List.mapi
+         (fun i (p : Type.function_parameter) ->
            let ptype = Type.Map.find p.id types in
            (* FIXME: ignoring type qualifiers because ctypes throw No match *)
-           ( qualified_type_string ~parameter:true ~attributes:p.attributes
-               types Models.Type.Type_qualifiers.none ptype,
+           ( (if
+                List.exists
+                  (fun (index, _, _) -> index = i + 1)
+                  in_array_parameters
+              then
+                Some
+                  (Format.asprintf "((%s) list)"
+                     (c_to_ocaml
+                        (qualified_type_string ~parameter:true types
+                           Type.Type_qualifiers.none
+                           (pointee_type types (Type.Map.find p.id types)))))
+              else if
+                List.exists
+                  (fun (_, ref_index, _) -> ref_index = i + 1)
+                  in_array_parameters
+              then None
+              else
+                Some
+                  (qualified_type_string ~parameter:true
+                     ~attributes:p.attributes types
+                     Models.Type.Type_qualifiers.none ptype)),
              qualified_type_value_string ~parameter:true
                ~attributes:p.attributes config types
                Models.Type.Type_qualifiers.none ptype ))
          ft.parameters)
   in
   let definition =
-    if has_enum_flag_return_type || has_enum_flag_param then
+    if
+      has_enum_flag_return_type
+      || has_enum_flag_param
+      || not (List.is_empty in_array_parameters)
+    then
       Some
         (let wrapper_args =
-           List.map
-             (fun (p : Type.function_parameter) -> c_to_ocaml p.name)
-             ft.parameters
+           List.rev
+             (snd
+                (List.fold_left
+                   (fun (index, acc) (p : Type.function_parameter) ->
+                     if
+                       List.exists
+                         (fun (_, size_index, _) -> size_index = index)
+                         in_array_parameters
+                     then (index + 1, acc)
+                     else (index + 1, c_to_ocaml p.name :: acc))
+                   (1, []) ft.parameters))
          and wrapped_args =
-           List.map
-             (fun (p : Type.function_parameter) ->
+           List.mapi
+             (fun i (p : Type.function_parameter) ->
                match Type.Map.find p.id types with
                | t when is_flag_enum t types ->
                    Format.sprintf "(%s.write %s)"
@@ -1070,6 +1128,26 @@ let standard_function_declaration_to_jingoo types declarations config
                      | err ->
                          Format.kasprintf failwith "Invalid enum %a" Type.pp err)
                      (c_to_ocaml p.name)
+               | _
+                 when List.mem (i + 1)
+                        (List.map (fun (a, _, _) -> a) in_array_parameters) ->
+                   Format.asprintf "(CArray.start (CArray.of_list (%s) %s))"
+                     (qualified_type_value_string config types
+                        Type.Type_qualifiers.none
+                        (pointee_type types (Type.Map.find p.id types)))
+                     (c_to_ocaml p.name)
+               | _
+                 when List.mem (i + 1)
+                        (List.map (fun (_, a, _) -> a) in_array_parameters) ->
+                   let list_param =
+                     Option.get
+                       (List.find_map
+                          (fun (_, index, param) ->
+                            if index = i + 1 then Some param else None)
+                          in_array_parameters)
+                   in
+                   Format.asprintf "(Unsigned.Size_t.of_int (List.length %s))"
+                     (c_to_ocaml list_param.name)
                | _ -> c_to_ocaml p.name)
              ft.parameters
          and unwrap_ret =
@@ -1102,7 +1180,7 @@ let standard_function_declaration_to_jingoo types declarations config
 
   function_to_jingoo config types declarations ?definition f ft
     (Format.sprintf "%s -> %s"
-       (String.concat " -> " parameter_types)
+       (String.concat " -> " (List.filter_map Fun.id parameter_types))
        return_type)
     (Format.sprintf "%s @-> returning (%s)"
        (String.concat " @-> " parameter_type_values)

@@ -35,8 +35,8 @@ open Bindomando_C.Types
 
   end)
 
-  module Function_pointer_9 = struct
-    include Function_pointer_9
+  module Function_pointer_641 = struct
+    include Function_pointer_641
 
     module Ptr = (val Foreign.dynamic_funptr ~runtime_lock:false ~thread_registration:true f)
   end
@@ -149,6 +149,43 @@ module Function_fn_variadic_print_format_setting_errno = struct
   end
 end
 
+module Function_fn_with_array_arg = struct
+  module P = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+  module Count = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+end
+
+module Function_fn_with_array_arg_setting_errno = struct
+  module P = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+  module Count = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+end
+
+module Function_fn_with_bool_array_and_string_arg = struct
+  module P = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+  module Count = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+  module Str = struct
+    let read = Fun.id
+    let write = Fun.id
+  end
+end
+
 module Function_fn_with_enum_flag = struct
   module F = struct
     include Flag
@@ -163,7 +200,7 @@ end
 
 module Function_fn_with_fn_pointer_arg = struct
   module Fn = struct
-    include Function_pointer_9
+    include Function_pointer_641
     let read = Fun.id
     let write = Fun.id
   end
@@ -265,6 +302,23 @@ let fn_variadic_print_format fmt = Format.kasprintf (fn_variadic_print_format "%
 let fn_variadic_print_format_setting_errno fmt vararg = (fn_variadic_print_format_setting_errno fmt vararg) |> (fun (res, errno) -> (res, (Signed.SInt.to_int errno)))
 
 let fn_variadic_print_format_setting_errno fmt = Format.kasprintf (fn_variadic_print_format_setting_errno "%s") fmt
+
+let fn_with_array_arg p count = (fn_with_array_arg p count)
+
+let fn_with_array_arg p = (fn_with_array_arg (CArray.start (CArray.of_list (int) p))
+(Unsigned.Size_t.of_int (List.length p)))|>(Fun.id)
+
+let fn_with_array_arg_setting_errno p count = (fn_with_array_arg_setting_errno p count) |> (fun (res, errno) -> (res, (Signed.SInt.to_int errno)))
+
+let fn_with_array_arg_setting_errno p = (fn_with_array_arg_setting_errno (CArray.start (CArray.of_list (int) p))
+(Unsigned.Size_t.of_int (List.length p)))|>(fun (res, errno) -> Fun.id res, errno)
+
+let fn_with_bool_array_and_string_arg p count str = (fn_with_bool_array_and_string_arg p count str)
+
+let fn_with_bool_array_and_string_arg p
+str = (fn_with_bool_array_and_string_arg (CArray.start (CArray.of_list (bool) p))
+(Unsigned.Size_t.of_int (List.length p))
+str)|>(Fun.id)
 
 let fn_with_enum_flag f = (fn_with_enum_flag f)
 

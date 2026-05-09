@@ -25,9 +25,13 @@ module Functions (Foreign : Ctypes.FOREIGN) = struct
 
   let fn_variadic_print_format = foreign "fn_variadic_print_format" (string @-> string @-> returning (int))
 
+  let fn_with_array_arg = foreign "fn_with_array_arg" (F.ptr (const (int)) @-> size_t @-> returning (int))
+
+  let fn_with_bool_array_and_string_arg = foreign "fn_with_bool_array_and_string_arg" (F.ptr (const (bool)) @-> size_t @-> string_opt @-> returning (bool))
+
   let fn_with_enum_flag = foreign "fn_with_enum_flag" (int @-> returning (int))
 
-  let fn_with_fn_pointer_arg = foreign "fn_with_fn_pointer_arg" (Function_pointer_9.t @-> returning (int))
+  let fn_with_fn_pointer_arg = foreign "fn_with_fn_pointer_arg" (Function_pointer_641.t @-> returning (int))
 
   let fn_with_named_arg = foreign "fn_with_named_arg" (int @-> returning (int))
 

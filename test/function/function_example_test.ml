@@ -214,6 +214,43 @@ let test_fn_expecting_nonnull_string () =
     "fn_expecting_nonnull_string" 5
     (fn_expecting_nonnull_string "hello")
 
+let test_fn_with_array_arg () =
+  Alcotest.(check int) "fn_with_array_arg" 0 (fn_with_array_arg []);
+  Alcotest.(check int) "fn_with_array_arg" 10 (fn_with_array_arg [ 1; 2; 3; 4 ])
+
+let test_fn_with_bool_array_and_string_arg () =
+  let cases =
+    [
+      (false, [], None);
+      (false, [ true ], None);
+      (false, [ false ], None);
+      (false, [ false; true ], None);
+      (false, [ true ], None);
+      (true, [], Some "hello");
+      (true, [ true ], Some "hello");
+      (false, [ false ], Some "hello");
+      (false, [ false; true ], Some "hello");
+      (true, [ true ], Some "hello");
+    ]
+  in
+  List.iteri
+    (fun i (exp, bools, strings) ->
+      Alcotest.(check bool)
+        ("test_fn_with_bool_array_and_string_arg " ^ string_of_int i)
+        exp
+        (fn_with_bool_array_and_string_arg bools strings))
+    cases
+
+let test_fn_with_array_arg_setting_errno () =
+  let cases = [ (8, 0, []); (8, 10, [ 1; 2; 3; 4 ]) ] in
+  List.iter
+    (fun (exp_errno, exp_res, args) ->
+      let res, errno = fn_with_array_arg_setting_errno args in
+      Alcotest.(check int)
+        "fn_with_array_arg_setting_errno (errno)" exp_errno errno;
+      Alcotest.(check int) "fn_with_array_arg_setting_errno (res)" exp_res res)
+    cases
+
 let () =
   let open Alcotest in
   run "Function"
@@ -261,5 +298,10 @@ let () =
             test_fn_lwt_jobs_returning_enum_flag_setting_errno;
           test_case "test_fn_expecting_nonnull_string" `Quick
             test_fn_expecting_nonnull_string;
+          test_case "test_fn_with_array_arg" `Quick test_fn_with_array_arg;
+          test_case "test_fn_with_bool_array_and_string_arg" `Quick
+            test_fn_with_bool_array_and_string_arg;
+          test_case "test_fn_with_array_arg_setting_errno" `Quick
+            test_fn_with_array_arg_setting_errno;
         ] );
     ]

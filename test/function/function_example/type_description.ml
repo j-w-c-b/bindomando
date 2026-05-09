@@ -40,8 +40,8 @@ module Types (F : Ctypes.TYPE) = struct
 
     
 
-    (** @canonical Function_example.Function_pointer_9 *)
-    module Function_pointer_9 = struct
+    (** @canonical Function_example.Function_pointer_641 *)
+    module Function_pointer_641 = struct
       type f = int -> int
       type t = f static_funptr
 
@@ -60,7 +60,7 @@ module Types (F : Ctypes.TYPE) = struct
       (** @inline *)
     end
   (* Function pointer *)
-  module Function_pointer_9 = struct
+  module Function_pointer_641 = struct
     type f = int -> int
     let f : f fn = int @-> returning (int)
 

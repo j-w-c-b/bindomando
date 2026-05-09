@@ -4,7 +4,7 @@
 (input "
 #include \"function_example.h\"")
 (lib_dirs "test/function/lib")
-(log_level app)
+(log_level debug)
 (match_headers "function_example.h")
 (module function_example)
 (return_errno "fn.*errno")

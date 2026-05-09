@@ -169,3 +169,33 @@ int fn_expecting_nonnull_string(const char *p)
 {
     return strlen(p);
 }
+
+int fn_with_array_arg(const int *p, size_t count)
+{
+    int result = 0;
+    for (size_t i = 0; i < count; i++) {
+        result += p[i];
+    }
+    return result;
+}
+
+int fn_with_array_arg_setting_errno(const int *p, size_t count)
+{
+    int result = 0;
+    for (size_t i = 0; i < count; i++) {
+        result += p[i];
+    }
+    errno = 8;
+    return result;
+}
+
+bool fn_with_bool_array_and_string_arg(const bool *p, size_t count, const char *s)
+{
+    bool result = true;
+    for (size_t i = 0; i < count; i++) {
+        result = result && p[i];
+    }
+
+    result = result && (s != NULL);
+    return result;
+}

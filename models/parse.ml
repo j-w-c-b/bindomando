@@ -603,7 +603,7 @@ and parse_declarator ?agg_id ?(attributes = []) type_model type_qualifiers node
               Node.(string (parent (parent node)))
               Node.(text (parent (parent node))));
       let attributes = Attribute.parse ~attributes node in
-      Logs.app (fun m ->
+      Logs.debug (fun m ->
           m "Attributes for function declarator: %a"
             Format.(pp_print_list Attribute.pp)
             attributes);
