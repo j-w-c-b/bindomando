@@ -347,10 +347,6 @@
       "type": "int -> int",
       "type_value": "int @-> returning (int)",
       "skip": false,
-      "dependencies": [
-                        1,
-                        5
-                      ],
       "agg_id": null
     },
   "10":
@@ -364,11 +360,6 @@
       "fn_type": "int -> int",
       "fn_type_value": "int @-> returning (int)",
       "skip": false,
-      "dependencies": [
-                        1,
-                        5,
-                        10
-                      ],
       "parameters": {
                       "param_0": 1
                     },

@@ -277,9 +277,6 @@
       "type": "B.t",
       "type_value": "B.t",
       "type_id": 1,
-      "dependencies": [
-                        1
-                      ],
       "docs": "Typedef to bool",
       "final_type_id": 1,
       "is_typedef": true
@@ -295,9 +292,6 @@
       "type": "C.t",
       "type_value": "C.t",
       "type_id": 3,
-      "dependencies": [
-                        3
-                      ],
       "docs": "Typedef to char",
       "final_type_id": 3,
       "is_typedef": true
@@ -313,9 +307,6 @@
       "type": "Uc.t",
       "type_value": "Uc.t",
       "type_id": 5,
-      "dependencies": [
-                        5
-                      ],
       "docs": "Typedef to unsigned char",
       "final_type_id": 5,
       "is_typedef": true
@@ -331,9 +322,6 @@
       "type": "I.t",
       "type_value": "I.t",
       "type_id": 7,
-      "dependencies": [
-                        7
-                      ],
       "docs": "Typedef to int",
       "final_type_id": 7,
       "is_typedef": true
@@ -349,9 +337,6 @@
       "type": "Ui.t",
       "type_value": "Ui.t",
       "type_id": 9,
-      "dependencies": [
-                        9
-                      ],
       "docs": "Typedef to unsigned int",
       "final_type_id": 9,
       "is_typedef": true
@@ -367,9 +352,6 @@
       "type": "L.t",
       "type_value": "L.t",
       "type_id": 11,
-      "dependencies": [
-                        11
-                      ],
       "docs": "Typedef to long",
       "final_type_id": 11,
       "is_typedef": true
@@ -385,9 +367,6 @@
       "type": "Ul.t",
       "type_value": "Ul.t",
       "type_id": 13,
-      "dependencies": [
-                        13
-                      ],
       "docs": "Typedef to unsigned long",
       "final_type_id": 13,
       "is_typedef": true
@@ -403,9 +382,6 @@
       "type": "Ll.t",
       "type_value": "Ll.t",
       "type_id": 15,
-      "dependencies": [
-                        15
-                      ],
       "docs": "Typedef to long long",
       "final_type_id": 15,
       "is_typedef": true
@@ -421,9 +397,6 @@
       "type": "Ull.t",
       "type_value": "Ull.t",
       "type_id": 17,
-      "dependencies": [
-                        17
-                      ],
       "docs": "Typedef to unsigned long long",
       "final_type_id": 17,
       "is_typedef": true
@@ -439,9 +412,6 @@
       "type": "Fl.t",
       "type_value": "Fl.t",
       "type_id": 19,
-      "dependencies": [
-                        19
-                      ],
       "docs": "Typedef to float",
       "final_type_id": 19,
       "is_typedef": true
@@ -457,9 +427,6 @@
       "type": "D.t",
       "type_value": "D.t",
       "type_id": 21,
-      "dependencies": [
-                        21
-                      ],
       "docs": "Typedef to double",
       "final_type_id": 21,
       "is_typedef": true

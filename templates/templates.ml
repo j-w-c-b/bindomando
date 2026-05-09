@@ -119,78 +119,6 @@ let is_posix_extension identifier =
       "pthread_t";
     |]
 
-let type_dependencies types ty =
-  let rec type_dependencies ?(include_fields = false) dependencies ty =
-    let open Type in
-    match ty with
-    | Array { id; _ }
-    | Enum { id; _ }
-    | Function_block { id; _ }
-    | Function_pointer { id; _ }
-    | Function_type { id; _ }
-    | Type_identifier { id; _ }
-    | Pointer { id; _ }
-    | Struct { id; _ }
-    | Typedef { id; _ }
-    | Union { id; _ }
-      when List.mem id dependencies ->
-        dependencies
-    | Array { id; type_id; _ } ->
-        id :: type_dependencies dependencies (Type.Map.find type_id types)
-    | Enum { id; underlying_type_id; _ } ->
-        id
-        :: type_dependencies dependencies
-             (Type.Map.find underlying_type_id types)
-    | Function_block { id; type_id; _ } | Function_pointer { id; type_id; _ } ->
-        id :: type_dependencies dependencies (Type.Map.find type_id types)
-    | Function_type { id; return_type_id; parameters; _ } ->
-        id
-        :: List.fold_left
-             (fun acc type_id ->
-               type_dependencies acc (Type.Map.find type_id types))
-             dependencies
-             (return_type_id
-             :: List.map (fun (p : function_parameter) -> p.id) parameters)
-    | Type_identifier { id; _ } -> id :: dependencies
-    | Pointer { id; type_id; _ } ->
-        id
-        :: List.filter (( <> ) id)
-             (type_dependencies (id :: dependencies)
-                (Type.Map.find type_id types))
-    | Union { id; tag = None; fields = Some f; _ }
-    | Struct { id; tag = None; fields = Some f; _ }
-      when include_fields ->
-        begin match typedef_for_type id types with
-        | Some typedef ->
-            Logs.debug (fun m ->
-                m "anonymous struct %d typedef is %d" id typedef.id);
-            typedef.id
-        | _ -> id
-        end
-        :: List.filter (( <> ) id)
-             (List.fold_left
-                (fun acc ty_id ->
-                  if ty_id = id then dependencies
-                  else type_dependencies acc (Type.Map.find ty_id types))
-                (id :: dependencies)
-                (List.map (fun (f : aggregate_field) -> f.type_id) f))
-    | Union { id; _ } | Struct { id; _ } ->
-        begin match typedef_for_type id types with
-        | Some typedef ->
-            Logs.debug (fun m ->
-                m "anonymous struct %d typedef is %d" id typedef.id);
-            typedef.id
-        | _ -> id
-        end
-        :: dependencies
-    | Typedef { id; type_id; _ } ->
-        id :: type_dependencies dependencies (Type.Map.find type_id types)
-  in
-  let include_fields =
-    match ty with Type.Struct _ | Union _ -> true | _ -> false
-  in
-  List.sort Int.compare (type_dependencies ~include_fields [] ty)
-
 let is_posix_time2_extension identifier =
   Array.mem identifier [| "tm"; "timespec"; "timeval"; "itimerval" |]
 
@@ -1159,8 +1087,6 @@ let array_type_to_jingoo types declarations config (t : Type.array_type) =
         Tstr
           (qualified_type_value_string config types Type.Type_qualifiers.none
              (Array t)) );
-      ( "dependencies",
-        Tlist (List.map box_int (type_dependencies types (Array t))) );
     ]
 
 let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
@@ -1245,8 +1171,6 @@ let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
                | Attribute.Deprecated _ -> Some (Tbool true)
                | _ -> None)
              e.attributes) );
-      ( "dependencies",
-        Tlist (List.map box_int (type_dependencies types (Enum e))) );
       ( "docs",
         Option.fold ~none:Tnull
           ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -1281,9 +1205,6 @@ let function_pointer_type_to_jingoo types _declarations config
         box_string
           (qualified_type_value_string config types t.qualifiers fn_type) );
       ("skip", Tbool (skip_type (Pointer t) config));
-      ( "dependencies",
-        Tlist (List.map box_int (type_dependencies types (Function_pointer t)))
-      );
       ( "parameters",
         Tobj
           (List.map
@@ -1311,8 +1232,6 @@ let function_type_to_jingoo types _declarations config (t : Type.function_type)
           (qualified_type_value_string config types Type.Type_qualifiers.none
              (Function_type t)) );
       ("skip", Tbool skip);
-      ( "dependencies",
-        Tlist (List.map box_int (type_dependencies types (Function_type t))) );
       ("agg_id", Option.fold ~none:Tnull ~some:box_int t.agg_id);
     ]
 
@@ -1370,8 +1289,6 @@ let rec typedef_type_to_jingoo (types : Type.map)
             box_string
               (qualified_type_value_string config types t.qualifiers target) );
           ("type_id", Tint t.type_id);
-          ( "dependencies",
-            Tlist (List.map box_int (type_dependencies types (Typedef t))) );
           ("docs", Option.fold ~none:Tnull ~some:box_string t.docs);
           ( "docs",
             Option.fold ~none:Tnull
@@ -1379,11 +1296,11 @@ let rec typedef_type_to_jingoo (types : Type.map)
               t.docs );
           ("is_typedef", Tbool true);
         ]
-  | (Type_identifier _ as target)
-  | (Enum { tag = Some _; _ } as target)
-  | (Struct { tag = Some _; _ } as target)
-  | (Union { tag = Some _; _ } as target)
-  | (Typedef _ as target) ->
+  | Type_identifier _
+  | Enum { tag = Some _; _ }
+  | Struct { tag = Some _; _ }
+  | Union { tag = Some _; _ }
+  | Typedef _ ->
       Tobj
         [
           ("MODEL_TYPE", Tstr "Typedef");
@@ -1399,8 +1316,6 @@ let rec typedef_type_to_jingoo (types : Type.map)
               (qualified_type_value_string config types t.qualifiers (Typedef t))
           );
           ("type_id", Tint t.type_id);
-          ( "dependencies",
-            Tlist (List.map box_int (type_dependencies types target)) );
           ( "docs",
             Option.fold ~none:Tnull
               ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -1408,8 +1323,38 @@ let rec typedef_type_to_jingoo (types : Type.map)
           ("final_type_id", Tint (get_typedef_final_type_id types (Typedef t)));
           ("is_typedef", Tbool true);
         ]
-  | Enum target ->
-      enum_type_to_jingoo ~typedef:t types declarations config target
+  | Enum ({ tag; attributes; _ } as e) ->
+      if Option.is_some tag then
+        Tobj
+          [
+            ("MODEL_TYPE", Tstr "Typedef");
+            ("id", Tint t.id);
+            ("module", Tstr (c_to_ocaml_module t.name));
+            ("name", Tstr (c_to_ocaml t.name));
+            ("c_name", Tstr t.name);
+            ("skip", Tbool (skip_type (Typedef t) config));
+            ( "type",
+              box_string (qualified_type_string types t.qualifiers (Typedef t))
+            );
+            ( "type_value",
+              box_string
+                (qualified_type_value_string config types t.qualifiers
+                   (Typedef t)) );
+            ("type_id", Tint t.type_id);
+            ( "docs",
+              Option.fold ~none:Tnull
+                ~some:(fun s -> box_string (odoc_docs types declarations s))
+                t.docs );
+            ("final_type_id", Tint (get_typedef_final_type_id types (Typedef t)));
+            ("is_typedef", Tbool true);
+            ( "flag_enum",
+              Tbool
+                (Option.is_some
+                   (List.find_map
+                      (function Attribute.Flag_enum -> Some true | _ -> None)
+                      attributes)) );
+          ]
+      else enum_type_to_jingoo ~typedef:t types declarations config e
   | Function_block { id; _ } as target ->
       Tobj
         [
@@ -1421,8 +1366,6 @@ let rec typedef_type_to_jingoo (types : Type.map)
             box_string
               (qualified_type_value_string config types t.qualifiers target) );
           ("type_id", Tint t.type_id);
-          ( "dependencies",
-            Tlist (List.map box_int (type_dependencies types target)) );
           ( "docs",
             Option.fold ~none:Tnull
               ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -1450,8 +1393,6 @@ let rec typedef_type_to_jingoo (types : Type.map)
             box_string
               (qualified_type_value_string config types t.qualifiers fn_type) );
           ("type_id", Tint id);
-          ( "dependencies",
-            Tlist (List.map box_int (type_dependencies types fn_type)) );
           ( "parameters",
             Tobj
               (List.map
@@ -1464,7 +1405,7 @@ let rec typedef_type_to_jingoo (types : Type.map)
               t.docs );
           ("is_typedef", Tbool true);
         ]
-  | Function_pointer { type_id; _ } as target ->
+  | Function_pointer { type_id; _ } ->
       let fn_type = Type.Map.find type_id types in
       let parameters =
         match fn_type with
@@ -1497,8 +1438,6 @@ let rec typedef_type_to_jingoo (types : Type.map)
                  (fun (p : Type.function_parameter) ->
                    (c_to_ocaml p.name, Tint p.id))
                  parameters) );
-          ( "dependencies",
-            Tlist (List.map box_int (type_dependencies types target)) );
           ( "docs",
             Option.fold ~none:Tnull
               ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -1539,8 +1478,6 @@ let rec typedef_type_to_jingoo (types : Type.map)
           ( "type_value",
             box_string
               (qualified_type_value_string config types t.qualifiers target) );
-          ( "dependencies",
-            Tlist (List.map box_int (type_dependencies types target)) );
           ( "docs",
             Option.fold ~none:Tnull
               ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -1595,8 +1532,6 @@ and struct_type_to_jingoo ?(typedef : Type.typedef option) types declarations
             box_list
               (List.map (field_to_jingoo t types declarations config) fields))
           t.fields );
-      ( "dependencies",
-        Tlist (List.map box_int (type_dependencies types (Struct t))) );
       ( "docs",
         Option.fold ~none:Tnull
           ~some:(fun s -> box_string (odoc_docs types declarations s))
@@ -1643,8 +1578,6 @@ and union_type_to_jingoo ?(typedef : Type.typedef option) types declarations
             box_list
               (List.map (field_to_jingoo t types declarations config) fields))
           t.fields );
-      ( "dependencies",
-        Tlist (List.map box_int (type_dependencies types (Union t))) );
       ( "docs",
         Option.fold ~none:Tnull
           ~some:(fun s -> box_string (odoc_docs types declarations s))

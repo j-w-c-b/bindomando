@@ -58,10 +58,6 @@
         ],
       "flag_enum": false,
       "deprecated": null,
-      "dependencies": [
-                        1,
-                        2
-                      ],
       "docs": null,
       "text": "{\n    anon1,\n    anon2 = 99,\n    anon3,\n}",
       "is_typedef": false,
@@ -117,10 +113,6 @@
         ],
       "flag_enum": false,
       "deprecated": null,
-      "dependencies": [
-                        2,
-                        5
-                      ],
       "docs": null,
       "text": "{\n    tagged1,\n    tagged2,\n    tagged3,\n}",
       "is_typedef": false,
@@ -151,10 +143,6 @@
         ],
       "flag_enum": false,
       "deprecated": null,
-      "dependencies": [
-                        2,
-                        6
-                      ],
       "docs": null,
       "text": "{ ttagged1 }",
       "is_typedef": false,
@@ -203,10 +191,6 @@
         ],
       "flag_enum": false,
       "deprecated": null,
-      "dependencies": [
-                        2,
-                        3
-                      ],
       "docs": null,
       "text": "{ tanon1 = 42, tanon2, tanon3, tanon4 }",
       "is_typedef": true,
@@ -223,10 +207,6 @@
       "type": "Typedefed_enum.t",
       "type_value": "Typedefed_enum.t",
       "type_id": 6,
-      "dependencies": [
-                        2,
-                        6
-                      ],
       "docs": null,
       "final_type_id": 6,
       "is_typedef": true

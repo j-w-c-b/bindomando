@@ -3,96 +3,94 @@
 (** {1 enum_example} *)
 
 (**/**)
-
 module Bindomando_C = Bindomando_C
-
 (**/**)
+
 
 open Ctypes
 open Bindomando_C.Types
 
 (** {2 Types} *)
 
-(** OCaml Bindings for Type [__bindomando_enum_1] *)
-module M___bindomando_enum_1 : sig
-  include module type of M___bindomando_enum_1.Variants
-  (** @inline *)
 
-  val t : t typ
-  (** Value representing the type *)
-end
 
-(** OCaml Bindings for Enum [tagged] *)
-module Enum_tagged : sig
-  include module type of Enum_tagged.Variants
-  (** @inline *)
+  (** OCaml Bindings for Type [__bindomando_enum_1]
+  *)
+  module M___bindomando_enum_1 : sig
+    include module type of M___bindomando_enum_1.Variants (** @inline *)
 
-  val t : t typ
-  (** Value representing the type *)
-end
+    val t : t typ (** Value representing the  type *)
+  end
 
-(** OCaml Bindings for Enum [typedef_tag] *)
-module Enum_typedef_tag : sig
-  include module type of Enum_typedef_tag.Variants
-  (** @inline *)
+  (** OCaml Bindings for Enum [tagged]
+  *)
+  module Enum_tagged : sig
+    include module type of Enum_tagged.Variants (** @inline *)
 
-  val t : t typ
-  (** Value representing the type *)
-end
+    val t : t typ (** Value representing the  type *)
+  end
 
-(** OCaml Bindings for Type [tanon] *)
-module Tanon : sig
-  include module type of Tanon.Variants
-  (** @inline *)
+  (** OCaml Bindings for Enum [typedef_tag]
+  *)
+  module Enum_typedef_tag : sig
+    include module type of Enum_typedef_tag.Variants (** @inline *)
 
-  val t : t typ
-  (** Value representing the type *)
-end
+    val t : t typ (** Value representing the  type *)
+  end
 
-(** OCaml Bindings for Type [typedefed_enum] *)
-module Typedefed_enum : sig
-  include module type of Typedefed_enum
-  (** @inline *)
-end
+  (** OCaml Bindings for Type [tanon]
+  *)
+  module Tanon : sig
+    include module type of Tanon.Variants (** @inline *)
+
+    val t : t typ (** Value representing the  type *)
+  end
+
+  (** OCaml Bindings for Type [typedefed_enum]
+  *)
+  module Typedefed_enum : sig
+    include module type of Typedefed_enum (** @inline *)
+  end
 
 (* Function parameter types *)
 
 (** {2 Functions} *)
 
+
+
 (** {2 Constants} *)
 
-include module type of Bindomando_C.Constants
-(** @inline *)
+include module type of Bindomando_C.Constants (** @inline *)
 
 val anon1 : int64
-(** Enumeration value [anon1] *)
+  (** Enumeration value [anon1] *)
 
 val anon2 : int64
-(** Enumeration value [anon2] *)
+  (** Enumeration value [anon2] *)
 
 val anon3 : int64
-(** Enumeration value [anon3] *)
+  (** Enumeration value [anon3] *)
 
 val tagged1 : int64
-(** Enumeration value [tagged1] *)
+  (** Enumeration value [tagged1] *)
 
 val tagged2 : int64
-(** Enumeration value [tagged2] *)
+  (** Enumeration value [tagged2] *)
 
 val tagged3 : int64
-(** Enumeration value [tagged3] *)
+  (** Enumeration value [tagged3] *)
 
 val ttagged1 : int64
-(** Enumeration value [ttagged1] *)
+  (** Enumeration value [ttagged1] *)
 
 val tanon1 : int64
-(** Enumeration value [tanon1] *)
+  (** Enumeration value [tanon1] *)
 
 val tanon2 : int64
-(** Enumeration value [tanon2] *)
+  (** Enumeration value [tanon2] *)
 
 val tanon3 : int64
-(** Enumeration value [tanon3] *)
+  (** Enumeration value [tanon3] *)
 
 val tanon4 : int64
-(** Enumeration value [tanon4] *)
+  (** Enumeration value [tanon4] *)
