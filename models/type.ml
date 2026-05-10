@@ -1,27 +1,3 @@
-module Type_qualifiers = struct
-  type t = {
-    volatile : bool;
-    const : bool;
-    restrict : bool;
-    atomic : bool;
-    nonnull : bool;
-    nullable : bool;
-    noreturn : bool;
-  }
-  [@@deriving show]
-
-  let none =
-    {
-      volatile = false;
-      const = false;
-      restrict = false;
-      atomic = false;
-      nonnull = false;
-      nullable = false;
-      noreturn = false;
-    }
-end
-
 type aggregate_field = {
   name : string;
   qualifier : Type_qualifiers.t;
@@ -140,7 +116,7 @@ type map = t Map.t
 
 module Int_set = Set.Make (Int)
 
-let type_id = function
+let id = function
   | Array { id; _ }
   | Enum { id; _ }
   | Struct { id; _ }
@@ -152,6 +128,19 @@ let type_id = function
   | Pointer { id; _ }
   | Function_type { id; _ } ->
       id
+
+let filename = function
+  | Array { filename; _ }
+  | Enum { filename; _ }
+  | Function_block { filename; _ }
+  | Function_pointer { filename; _ }
+  | Function_type { filename; _ }
+  | Pointer { filename; _ }
+  | Struct { filename; _ }
+  | Type_identifier { filename; _ }
+  | Typedef { filename; _ }
+  | Union { filename; _ } ->
+      filename
 
 let type_for_name type_name types =
   snd

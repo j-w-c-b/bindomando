@@ -150,13 +150,9 @@
 )
 
 {%- macro extension_libraries() -%}
-  {%- set ns = namespace(has_bindomando_dep=false) -%}
   {%- for e in config.extensions -%}
   {%- if e == "posix-types" || e == "posix-time2" -%}
     {%%} {{e}}{%%}
-  {%- elif not ns.has_bindomando -%}
-    {%- set ns.has_bindomando_dep = true -%}
-    {%%} bindomando{%%}
   {%- endif -%}
   {%- endfor -%}
 {%- endmacro -%}

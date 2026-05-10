@@ -1,22 +1,22 @@
 open Jingoo.Jg_types
-open Models
 module Jingoo_utils = Jingoo_utils
 
 let rec pointee_type types t =
-  let open Type in
+  let open Models.Type in
   match t with
-  | Pointer { type_id; _ } -> Type.Map.find type_id types
-  | Typedef { type_id; _ } -> pointee_type types (Type.Map.find type_id types)
-  | _ -> Format.kasprintf failwith "Not a pointer type: %a" Type.pp t
+  | Pointer { type_id; _ } -> Map.find type_id types
+  | Typedef { type_id; _ } -> pointee_type types (Map.find type_id types)
+  | _ -> Format.kasprintf failwith "Not a pointer type: %a" pp t
 
 let find_input_array_parameters parameters =
+  let open Models.Type in
   snd
     (List.fold_left
-       (fun (index, acc) (parameter : Type.function_parameter) ->
+       (fun (index, acc) (parameter : function_parameter) ->
          match
            List.find_map
              (function
-               | Attribute.Access
+               | Models.Attribute.Access
                    { access_mode; size_index = Some size_index; _ }
                  when access_mode = Read_only || access_mode = Read_write ->
                    Some size_index
@@ -33,82 +33,19 @@ let typedef_for_type id types =
     List.find_opt
       (fun (_k, value) ->
         match value with
-        | Type.Typedef t when t.type_id = id -> true
+        | Models.Type.Typedef t when t.type_id = id -> true
         | _ -> false)
-      (Type.Map.bindings types)
+      (Models.Type_map.bindings types)
   with
   | Some (_, Typedef t) -> Some t
   | _ -> None
 
-module Int_set = Set.Make (Int)
-
-let rec is_pointer id types =
-  let open Type in
-  match Type.Map.find id types with
+let rec is_pointer type_id types =
+  let open Models.Type in
+  match Models.Type_map.find type_id types with
   | Pointer _ | Function_pointer _ -> true
   | Typedef { type_id; _ } -> is_pointer type_id types
   | _ -> false
-
-let keywords =
-  [|
-    "and";
-    "as";
-    "assert";
-    "asr";
-    "begin";
-    "class";
-    "constraint";
-    "do";
-    "done";
-    "downto";
-    "effect";
-    "else";
-    "end";
-    "exception";
-    "external";
-    "false";
-    "for";
-    "fun";
-    "function";
-    "functor";
-    "if";
-    "in";
-    "include";
-    "inherit";
-    "initializer";
-    "land";
-    "lazy";
-    "let";
-    "lor";
-    "lsl";
-    "lsr";
-    "lxor";
-    "match";
-    "method";
-    "mod";
-    "module";
-    "mutable";
-    "new";
-    "nonrec";
-    "object";
-    "of";
-    "open";
-    "or";
-    "private";
-    "rec";
-    "sig";
-    "struct";
-    "then";
-    "to";
-    "true";
-    "try";
-    "type";
-    "val";
-    "virtual";
-    "when";
-    "while";
-    "with";
-  |]
 
 let is_posix_extension identifier =
   Array.mem identifier
@@ -148,159 +85,8 @@ let is_posix_extension identifier =
 let is_posix_time2_extension identifier =
   Array.mem identifier [| "tm"; "timespec"; "timeval"; "itimerval" |]
 
-let numeric = Str.regexp "^[0-9]"
-let non_alpha = Str.regexp "^[_0-9]"
-
-let c_to_ocaml identifier =
-  let s =
-    identifier
-    |> Camelsnakekebab.split_words
-    |> List.map String.lowercase_ascii
-    |> String.concat "_"
-  in
-  if Array.mem s keywords then s ^ "_"
-  else if Str.string_match numeric s 0 then "_" ^ s
-  else s
-
-let c_to_ocaml_module identifier =
-  let s =
-    identifier
-    |> Camelsnakekebab.split_words
-    |> List.mapi (fun i s ->
-        if i = 0 then String.lowercase_ascii s |> String.capitalize_ascii
-        else String.lowercase_ascii s)
-    |> String.concat "_"
-  in
-  if Str.string_match non_alpha s 0 then "M_" ^ s else s
-
-let c_to_ocaml_variant identifier =
-  let s =
-    identifier
-    |> Camelsnakekebab.split_words
-    |> List.mapi (fun i s ->
-        if i = 0 then String.lowercase_ascii s |> String.capitalize_ascii
-        else String.lowercase_ascii s)
-    |> String.concat "_"
-  in
-  if Str.string_match non_alpha s 0 then "V_" ^ s else s
-
-let odoc_docs _types declarations docs =
-  let open Declaration in
-  let since_re = Str.regexp "[\\@]since"
-  and link_re =
-    Str.regexp
-      "\\(\\[\\([^]]*\\)\\](\\([^)]*\\))\\)\\|\\(\\(^\\|[ \t\r\n\
-       ]\\)\\(https?://[^ \t\r\n\
-       ]*\\)\\)"
-  and param_re =
-    Str.regexp
-      "[\\@]param\\(\\[\\(in\\|out\\)\\]\\)?[ \t\r\n\
-       ][ \t\r\n\
-       ]*\\([^ \t\r\n\
-       ]*\\)"
-  and return_re =
-    Str.regexp
-      "[\\@]\\(retval\\|returns\\|returns\\)[ \t\r\n\
-       ][ \t\r\n\
-       ]*\\([^ \t\r\n\
-       ]*\\)"
-  and sa_re = Str.regexp "[\\@]\\(sa\\|see\\)[^a-zA-z]*\\([^ \t\r\n]*\\)"
-  and reference = Str.regexp "\\(^\\|[ \t\r\n]\\)#\\([a-zA-Z0-9_]*\\)"
-  and fncall = Str.regexp "\\(^\\|[ \t\r\n]\\)\\([a-zA-Z0-9_]*\\)()"
-  and ocaml_comment_start_re = Str.regexp {|(\*|}
-  and ocaml_comment_end_re = Str.regexp {|\*)|}
-  and code_span = Str.regexp {|`\([^`][^`]*\)`|}
-  and code_block_re = Str.regexp "```\\(.*\\)\\([^`]*\\)```"
-  and code_block_placeholder_re =
-    Str.regexp {|BINDOMANDO_CODE_BLOCK_\([0-9]*\)|}
-  in
-  let module String_hash = Hashtbl.Make (String) in
-  let code_blocks = String_hash.create 16 in
-  let code_block_count = ref 0 in
-  docs
-  |> Str.global_replace ocaml_comment_start_re "( *"
-  |> Str.global_replace ocaml_comment_end_re "* )"
-  |> Str.global_substitute code_block_re (fun m ->
-      let key = "BINDOMANDO_CODE_BLOCK_" ^ string_of_int !code_block_count in
-      incr code_block_count;
-      begin match Str.matched_group 1 m with
-      | "" ->
-          String_hash.add code_blocks key ("{v" ^ Str.matched_group 2 m ^ "v}")
-      | lang ->
-          String_hash.add code_blocks key
-            ("{@" ^ lang ^ "[" ^ Str.matched_group 2 m ^ "]}")
-      end;
-      key)
-  |> Str.global_replace since_re "@since"
-  |> Str.global_substitute param_re (fun m ->
-      match Str.matched_group 2 m with
-      | direction ->
-          "@param " ^ Str.matched_group 3 m ^ " {i " ^ direction ^ "}"
-      | exception Not_found -> "@param " ^ Str.matched_group 3 m)
-  |> Str.global_replace return_re {|@return \2|}
-  |> Str.global_substitute link_re (fun m ->
-      match Str.matched_group 1 m with
-      | _ ->
-          let text = Str.matched_group 2 m and link = Str.matched_group 3 m in
-          Format.sprintf "{{:%s}%s}" link text
-      | exception Not_found ->
-          let link = Str.matched_group 4 m in
-          let uri = Uri.of_string link in
-          Format.sprintf "{{:%s}%s}" link
-            (Option.fold ~none:"" ~some:Fun.id (Uri.host uri)))
-  |> Str.global_substitute reference (fun m ->
-      let open Declaration in
-      let symname = Str.matched_group 2 m in
-      let before = try Str.matched_group 1 m with Not_found -> "" in
-
-      begin match Declaration.Map.find symname declarations with
-      | Function { name; _ } -> before ^ "{!" ^ c_to_ocaml name ^ "}"
-      | Macro { name; _ } -> before ^ "{!Constants." ^ c_to_ocaml name ^ "}"
-      | Typedef { name; _ } ->
-          before ^ "{!" ^ c_to_ocaml_module name ^ ".type-t}"
-      | Enum { tag; _ } | Struct { tag; _ } | Union { tag; _ } ->
-          before ^ "{!" ^ c_to_ocaml tag ^ "}"
-      | _ | (exception Not_found) -> m
-      end)
-  |> Str.global_substitute fncall (fun m ->
-      let open Declaration in
-      let symname = Str.matched_group 2 m in
-      let before = try Str.matched_group 1 m with Not_found -> "" in
-
-      begin match Declaration.Map.find symname declarations with
-      | Function { name; _ } | Macro { name; _ } | Variable { name; _ } ->
-          before ^ "{!" ^ c_to_ocaml name ^ "}()"
-      | _ | (exception Not_found) -> m
-      end)
-  |> Str.global_replace code_span {|[\1]|}
-  |> Str.global_substitute sa_re (fun m ->
-      let symbol_name = Str.matched_group 2 m in
-      match Map.find symbol_name declarations with
-      | Function { name; _ } -> "{b See also} {!" ^ c_to_ocaml name ^ "}"
-      | Typedef { name; _ } ->
-          "{b See also} {!" ^ c_to_ocaml_module name ^ ".type-t}"
-      | Variable { name; _ } -> "{b See also} {!" ^ c_to_ocaml name ^ "}"
-      | Macro { name; _ } -> "{b See also} {!Constants." ^ c_to_ocaml name ^ "}"
-      | Struct { tag; _ } | Union { tag; _ } | Enum { tag; _ } ->
-          "{b See also} {!" ^ c_to_ocaml_module tag ^ ".type-t}"
-      | exception Not_found -> "{b See also} " ^ symbol_name)
-  |> Str.global_substitute code_block_re (fun m ->
-      let key = "BINDOMANDO_CODE_BLOCK_" ^ string_of_int !code_block_count in
-      incr code_block_count;
-      begin match Str.matched_group 1 m with
-      | "" ->
-          String_hash.add code_blocks key ("{v" ^ Str.matched_group 2 m ^ "v}")
-      | lang ->
-          String_hash.add code_blocks key
-            ("{@" ^ lang ^ "[" ^ Str.matched_group 2 m ^ "]}")
-      end;
-      key)
-  |> Str.global_substitute code_block_placeholder_re (fun m ->
-      let key = "BINDOMANDO_CODE_BLOCK_" ^ Str.matched_group 1 m in
-      String_hash.find code_blocks key)
-
 let get_filename t =
-  let open Declaration in
+  let open Models.Declaration in
   match t with
   | Function { filename; _ }
   | Typedef { filename; _ }
@@ -311,23 +97,9 @@ let get_filename t =
   | Macro { filename; _ } ->
       filename
 
-let get_type_filename t =
-  let open Type in
-  match t with
-  | Array { filename; _ }
-  | Enum { filename; _ }
-  | Function_block { filename; _ }
-  | Function_pointer { filename; _ }
-  | Function_type { filename; _ }
-  | Pointer { filename; _ }
-  | Struct { filename; _ }
-  | Type_identifier { filename; _ }
-  | Typedef { filename; _ }
-  | Union { filename; _ } ->
-      filename
-
 let get_name t =
-  let open Declaration in
+  let open Models.Declaration in
+  let open Names in
   match t with
   | Function { name; _ }
   | Typedef { name; _ }
@@ -339,7 +111,8 @@ let get_name t =
   | Union { tag = t; _ } -> c_to_ocaml ("union_" ^ t)
 
 let get_type_name t =
-  let open Type in
+  let open Models.Type in
+  let open Names in
   match t with
   | Typedef { name; _ } | Type_identifier { name; _ } -> Some name
   | Enum { tag = t; _ } -> Option.map (fun s -> c_to_ocaml ("enum_" ^ s)) t
@@ -348,12 +121,13 @@ let get_type_name t =
   | _ -> None
 
 let rec get_agg_id t types =
-  let open Type in
+  let open Models.Type in
+  let module Type_map = Models.Type_map in
   match t with
   | Enum { agg_id = Some agg_id; _ } | Function_type { agg_id = Some agg_id; _ }
     ->
-      begin match Type.Map.find agg_id types with
-      | (Type.Struct t | Union t) when Option.is_some t.tag -> Some agg_id
+      begin match Models.Type_map.find agg_id types with
+      | (Struct t | Union t) when Option.is_some t.tag -> Some agg_id
       | Struct _ | Union _ ->
           begin match typedef_for_type agg_id types with
           | Some { id; _ } -> Some id
@@ -362,7 +136,7 @@ let rec get_agg_id t types =
       | _ -> None
       end
   | Function_pointer { type_id; _ } ->
-      get_agg_id (Type.Map.find type_id types) types
+      get_agg_id (Type_map.find type_id types) types
   | _ -> None
 
 let skip_header filename (config : Config.t) =
@@ -383,8 +157,9 @@ let skip_declaration t (config : Config.t) =
             try Str.search_forward re name 0 <> -1 with Not_found -> false)
           config.skip_declarations)
 
-let skip_type (t : Type.t) (config : Config.t) =
-  let filename = get_type_filename t and name = get_type_name t in
+let skip_type t (config : Config.t) =
+  let open Models.Type in
+  let filename = filename t and name = get_type_name t in
   skip_header filename config
   ||
   match name with
@@ -398,7 +173,7 @@ let skip_type (t : Type.t) (config : Config.t) =
 
 (* only for use with enum underlying types *)
 let identifier_ocaml_underlying_type_module t =
-  let open Type in
+  let open Models.Type in
   let name =
     match t with
     | Typedef { name; _ } -> name
@@ -494,15 +269,17 @@ let identifier_ocaml_type_value name =
   | _ -> name
 
 let rec is_flag_enum t types =
-  let open Attribute in
+  let open Models in
+  let open Models.Type in
+  let open Models.Attribute in
   match t with
-  | Type.Enum enum ->
+  | Enum enum ->
       Option.is_some
         (List.find_opt
            (function Flag_enum -> true | _ -> false)
            enum.attributes)
-  | Type.Typedef { type_id; _ } ->
-      let ty = Type.Map.find type_id types in
+  | Typedef { type_id; _ } ->
+      let ty = Type_map.find type_id types in
       is_flag_enum ty types
   | _ -> false
 
@@ -525,19 +302,21 @@ let type_is_base_type identifier =
       true
   | _ -> false
 
-let enum_name : Type.enum_type -> string = function
+let enum_name : Models.Type.enum_type -> string = function
   | { tag = Some tag; _ } -> "enum_" ^ tag
   | { id; _ } -> "__bindomando_enum_" ^ string_of_int id
 
 let rec qualified_type_string ?(parameter = false) ?attributes ?erase_module_id
     types _qualifiers t =
-  let open Type in
+  let open Models in
+  let open Models.Type in
+  let open Names in
   match t with
-  | Type.Array { type_id; _ } ->
+  | Array { type_id; _ } ->
       Format.sprintf "%s carray"
         (qualified_type_string ?erase_module_id ?attributes types
-           Type.Type_qualifiers.none
-           (Type.Map.find type_id types))
+           Type_qualifiers.none
+           (Type_map.find type_id types))
   | Enum e when parameter && is_flag_enum t types ->
       c_to_ocaml_module (enum_name e) ^ ".t list"
   | Enum e -> c_to_ocaml_module (enum_name e) ^ ".t"
@@ -575,18 +354,18 @@ let rec qualified_type_string ?(parameter = false) ?attributes ?erase_module_id
         (List.rev
            (qualified_type_string ?erase_module_id ?attributes types
               t.return.qualifiers
-              (Type.Map.find t.return.id types)
+              (Type_map.find t.return.id types)
            :: List.rev
                 (List.map
                    (fun (p : Type.function_parameter) ->
                      qualified_type_string ?erase_module_id types p.qualifiers
-                       (Type.Map.find p.id types))
+                       (Type_map.find p.id types))
                    t.parameters)))
   | Pointer { type_id; qualifiers; _ } ->
       let pointee =
         qualified_type_string (*?erase_module_id*)
           ?attributes types qualifiers
-          (Type.Map.find type_id types)
+          (Type_map.find type_id types)
       and is_string =
         List.exists
           (function
@@ -605,7 +384,7 @@ let rec qualified_type_string ?(parameter = false) ?attributes ?erase_module_id
       identifier_ocaml_type name
   | Type_identifier { name; _ } -> identifier_ocaml_type name
   | Typedef { name; type_id; _ } as typedef ->
-      begin match Type.Map.find type_id types with
+      begin match Type_map.find type_id types with
       | _ when type_is_base_type name -> identifier_ocaml_type name
       | _ when parameter && is_flag_enum typedef types ->
           c_to_ocaml_module name ^ ".t list"
@@ -629,19 +408,22 @@ let rec qualified_type_string ?(parameter = false) ?attributes ?erase_module_id
 
 let rec qualified_type_value_string ?(parameter = false) ?attributes
     ?erase_module_id config types qualifiers t =
+  let open Models in
+  let open Models.Type in
+  let open Names in
   let skipped_def = skip_type t config in
   let base_name =
     match t with
-    | Type.Array { type_id; size = Some s; _ } ->
+    | Array { type_id; size = Some s; _ } ->
         Format.sprintf "array %d (%s)" s
           (qualified_type_value_string ?erase_module_id ?attributes config types
-             Type.Type_qualifiers.none
-             (Type.Map.find type_id types))
-    | Type.Array { type_id; _ } ->
+             Type_qualifiers.none
+             (Type_map.find type_id types))
+    | Array { type_id; _ } ->
         Format.sprintf "F.ptr (%s)"
           (qualified_type_value_string ?erase_module_id ?attributes config types
-             Type.Type_qualifiers.none
-             (Type.Map.find type_id types))
+             Type_qualifiers.none
+             (Type_map.find type_id types))
     | Enum e when parameter && is_flag_enum t types ->
         c_to_ocaml_module (enum_name e) ^ ".t list"
     | Enum e -> c_to_ocaml_module (enum_name e) ^ ".t"
@@ -654,19 +436,19 @@ let rec qualified_type_value_string ?(parameter = false) ?attributes
              (("returning ("
               ^ qualified_type_value_string ?erase_module_id config types
                   t.return.qualifiers
-                  (Type.Map.find t.return.id types)
+                  (Type_map.find t.return.id types)
               ^ ")")
              :: List.rev
                   (List.map
                      (fun (p : Type.function_parameter) ->
                        qualified_type_value_string ?erase_module_id config types
-                         p.qualifiers (Type.Map.find p.id types))
+                         p.qualifiers (Type_map.find p.id types))
                      t.parameters)))
     | Pointer { type_id; qualifiers; _ } ->
         let pointee =
           qualified_type_value_string ?erase_module_id ?attributes config types
             qualifiers
-            (Type.Map.find type_id types)
+            (Type_map.find type_id types)
         and is_string =
           List.exists
             (function
@@ -727,9 +509,9 @@ let rec qualified_type_value_string ?(parameter = false) ?attributes
         identifier_ocaml_type_value name
     | Typedef { type_id; _ } when parameter && is_flag_enum t types ->
         let underlying_type =
-          match Type.Map.find type_id types with
+          match Type_map.find type_id types with
           | Enum { underlying_type_id; _ } ->
-              Type.Map.find underlying_type_id types
+              Type_map.find underlying_type_id types
           | err -> Format.kasprintf failwith "Invalid enum %a" Type.pp err
         in
         qualified_type_value_string ~parameter ?erase_module_id ?attributes
@@ -738,9 +520,11 @@ let rec qualified_type_value_string ?(parameter = false) ?attributes
   in
   if qualifiers.const then Format.sprintf "const (%s)" base_name else base_name
 
-let field_to_jingoo (t : Type.aggregate_type) types declarations config
-    (f : Type.aggregate_field) =
-  let ftype = Type.Map.find f.type_id types in
+let field_to_jingoo (t : Models.Type.aggregate_type) types declarations config
+    (f : Models.Type.aggregate_field) =
+  let open Models in
+  let open Names in
+  let ftype = Type_map.find f.type_id types in
 
   Tobj
     [
@@ -763,12 +547,13 @@ let field_to_jingoo (t : Type.aggregate_type) types declarations config
           (get_agg_id ftype types) );
       ( "docs",
         Option.fold ~none:Tnull
-          ~some:(fun s -> box_string (odoc_docs types declarations s))
+          ~some:(fun s ->
+            box_string (Documentation.to_odoc types declarations s))
           f.docs );
     ]
 
 let match_header_declarations (config : Config.t) =
-  let open Declaration in
+  let open Models.Declaration in
   fun _k v ->
     match v with
     | Function { filename; _ }
@@ -781,7 +566,7 @@ let match_header_declarations (config : Config.t) =
         not (skip_header filename config)
 
 let match_header_types (config : Config.t) =
-  let open Type in
+  let open Models.Type in
   fun _k v ->
     match v with
     | Array { filename; _ }
@@ -796,10 +581,10 @@ let match_header_types (config : Config.t) =
     | Union { filename; _ } ->
         not (skip_header filename config)
 
-let typedef_declaration_to_jingoo (types : Type.map) _declarations config
-    (decl : Declaration.typedef_declaration) =
+let typedef_declaration_to_jingoo (types : Models.Type.map) _declarations config
+    (decl : Models.Declaration.typedef_declaration) =
   ignore config;
-  match Type.Map.find decl.type_id types with
+  match Models.Type_map.find decl.type_id types with
   | Typedef { qualifiers; id; _ } as t ->
       Tobj
         [
@@ -813,7 +598,8 @@ let typedef_declaration_to_jingoo (types : Type.map) _declarations config
                  qualifiers t) );
           ("type_id", Tint id);
         ]
-  | typ -> Format.kasprintf failwith "Inconsistent typedef %a" Type.pp typ
+  | typ ->
+      Format.kasprintf failwith "Inconsistent typedef %a" Models.Type.pp typ
 
 let get_macro_type_name _types (config : Config.t) macro_name =
   List.find_map
@@ -823,15 +609,17 @@ let get_macro_type_name _types (config : Config.t) macro_name =
     config.macro_types
 
 let find_type_by_name types type_name =
-  let exception Found of Type.t in
+  let open Models in
+  let open Models.Type in
+  let exception Found of t in
   if type_name = "string" then
-    Some (Type.Type_identifier { name = "string"; id = -1; filename = "" })
+    Some (Type_identifier { name = "string"; id = -1; filename = "" })
   else if type_name = "bool" then
-    Some (Type.Type_identifier { name = "bool"; id = -1; filename = "" })
+    Some (Type_identifier { name = "bool"; id = -1; filename = "" })
   else
     try
-      Type.Map.iter
-        (fun _k (v : Type.t) ->
+      Type_map.iter
+        (fun _k (v : t) ->
           match v with
           | (Typedef { name; _ } | Type_identifier { name; _ })
             when name = type_name ->
@@ -842,7 +630,9 @@ let find_type_by_name types type_name =
     with Found t -> Some t
 
 let macro_to_jingoo types declarations config
-    (macro : Declaration.macro_declaration) =
+    (macro : Models.Declaration.macro_declaration) =
+  let open Models in
+  let open Names in
   match
     get_macro_type_name types config macro.name
     |> Fun.flip Option.bind (find_type_by_name types)
@@ -859,15 +649,16 @@ let macro_to_jingoo types declarations config
              ("value", Tstr macro.value);
              ( "type",
                Tstr
-                 (qualified_type_string types Type.Type_qualifiers.none
-                    macro_type) );
+                 (qualified_type_string types Type_qualifiers.none macro_type)
+             );
              ( "type_value",
                Tstr
-                 (qualified_type_value_string config types
-                    Type.Type_qualifiers.none macro_type) );
+                 (qualified_type_value_string config types Type_qualifiers.none
+                    macro_type) );
              ( "docs",
                Option.fold ~none:Tnull
-                 ~some:(fun s -> box_string (odoc_docs types declarations s))
+                 ~some:(fun s ->
+                   box_string (Documentation.to_odoc types declarations s))
                  macro.docs );
            ])
   | Some t ->
@@ -891,6 +682,7 @@ let match_policies policies name =
   |> Option.get
 
 let parameter_attributes_to_jingoo attributes =
+  let open Models in
   Tlist
     (List.fold_left
        (fun acc (attr : Attribute.t) ->
@@ -968,8 +760,10 @@ let get_errno_policy (config : Config.t) name =
   match_policies policies name
 
 let function_to_jingoo config types declarations ?definition
-    (f : Declaration.function_declaration) (ft : Type.function_type) typ
-    typ_value =
+    (f : Models.Declaration.function_declaration)
+    (ft : Models.Type.function_type) typ typ_value =
+  let open Models in
+  let open Names in
   let concurrency_policy =
     match get_concurrency_policy config f.name with
     | `Unlocked -> "unlocked"
@@ -1011,7 +805,8 @@ let function_to_jingoo config types declarations ?definition
              ft.parameters) );
       ( "docs",
         Option.fold ~none:Tnull
-          ~some:(fun s -> box_string (odoc_docs types declarations s))
+          ~some:(fun s ->
+            box_string (Documentation.to_odoc types declarations s))
           f.docs );
     ]
   in
@@ -1020,15 +815,18 @@ let function_to_jingoo config types declarations ?definition
   else Tobj res
 
 let standard_function_declaration_to_jingoo types declarations config
-    (f : Declaration.function_declaration) (ft : Type.function_type) =
+    (f : Models.Declaration.function_declaration)
+    (ft : Models.Type.function_type) =
+  let open Models in
+  let open Names in
   let has_enum_flag_param =
     Option.is_some
       (List.find_opt
          (fun (p : Type.function_parameter) ->
-           is_flag_enum (Type.Map.find p.id types) types)
+           is_flag_enum (Type_map.find p.id types) types)
          ft.parameters)
   and has_enum_flag_return_type =
-    is_flag_enum (Type.Map.find ft.return.id types) types
+    is_flag_enum (Type_map.find ft.return.id types) types
   and is_lwt =
     match get_concurrency_policy config f.name with
     | `Lwt_jobs | `Lwt_preemptive -> true
@@ -1036,7 +834,7 @@ let standard_function_declaration_to_jingoo types declarations config
   and return_errno = get_errno_policy config f.name = `Return_errno
   and in_array_parameters = find_input_array_parameters ft.parameters in
   let return_type, return_type_value =
-    let return_typ = Type.Map.find ft.return.id types in
+    let return_typ = Type_map.find ft.return.id types in
     match (return_errno, is_lwt) with
     | false, false ->
         ( qualified_type_string ~parameter:true types ft.return.qualifiers
@@ -1069,7 +867,7 @@ let standard_function_declaration_to_jingoo types declarations config
     List.split
       (List.mapi
          (fun i (p : Type.function_parameter) ->
-           let ptype = Type.Map.find p.id types in
+           let ptype = Type_map.find p.id types in
            (* FIXME: ignoring type qualifiers because ctypes throw No match *)
            ( (if
                 List.exists
@@ -1080,8 +878,8 @@ let standard_function_declaration_to_jingoo types declarations config
                   (Format.asprintf "((%s) list)"
                      (c_to_ocaml
                         (qualified_type_string ~parameter:true types
-                           Type.Type_qualifiers.none
-                           (pointee_type types (Type.Map.find p.id types)))))
+                           Type_qualifiers.none
+                           (pointee_type types (Type_map.find p.id types)))))
               else if
                 List.exists
                   (fun (_, ref_index, _) -> ref_index = i + 1)
@@ -1090,11 +888,11 @@ let standard_function_declaration_to_jingoo types declarations config
               else
                 Some
                   (qualified_type_string ~parameter:true
-                     ~attributes:p.attributes types
-                     Models.Type.Type_qualifiers.none ptype)),
+                     ~attributes:p.attributes types Models.Type_qualifiers.none
+                     ptype)),
              qualified_type_value_string ~parameter:true
-               ~attributes:p.attributes config types
-               Models.Type.Type_qualifiers.none ptype ))
+               ~attributes:p.attributes config types Models.Type_qualifiers.none
+               ptype ))
          ft.parameters)
   in
   let definition =
@@ -1119,7 +917,7 @@ let standard_function_declaration_to_jingoo types declarations config
          and wrapped_args =
            List.mapi
              (fun i (p : Type.function_parameter) ->
-               match Type.Map.find p.id types with
+               match Type_map.find p.id types with
                | t when is_flag_enum t types ->
                    Format.sprintf "(%s.write %s)"
                      (match t with
@@ -1133,8 +931,8 @@ let standard_function_declaration_to_jingoo types declarations config
                         (List.map (fun (a, _, _) -> a) in_array_parameters) ->
                    Format.asprintf "(CArray.start (CArray.of_list (%s) %s))"
                      (qualified_type_value_string config types
-                        Type.Type_qualifiers.none
-                        (pointee_type types (Type.Map.find p.id types)))
+                        Type_qualifiers.none
+                        (pointee_type types (Type_map.find p.id types)))
                      (c_to_ocaml p.name)
                | _
                  when List.mem (i + 1)
@@ -1151,7 +949,7 @@ let standard_function_declaration_to_jingoo types declarations config
                | _ -> c_to_ocaml p.name)
              ft.parameters
          and unwrap_ret =
-           let rtype = Type.Map.find ft.return.id types in
+           let rtype = Type_map.find ft.return.id types in
            let prefix = if is_lwt then "|> Lwt.map" else "|>" in
            let read_result =
              if has_enum_flag_return_type then
@@ -1187,10 +985,12 @@ let standard_function_declaration_to_jingoo types declarations config
        return_type_value)
 
 let variadic_function_declaration_to_jingoo types declarations config
-    (f : Declaration.function_declaration) (ft : Type.function_type)
-    (_, start_index, first_to_check) =
+    (f : Models.Declaration.function_declaration)
+    (ft : Models.Type.function_type) (_, start_index, first_to_check) =
+  let open Models in
+  let open Names in
   let return_type, return_type_value =
-    let return_typ = Type.Map.find ft.return.id types in
+    let return_typ = Type_map.find ft.return.id types in
     match
       (get_errno_policy config f.name, get_concurrency_policy config f.name)
     with
@@ -1219,7 +1019,7 @@ let variadic_function_declaration_to_jingoo types declarations config
     List.split
       (List.mapi
          (fun i (p : Type.function_parameter) ->
-           let ptype = Type.Map.find p.id types in
+           let ptype = Type_map.find p.id types in
            if i + 1 = start_index then ("", "string")
            else if i + 1 = first_to_check then
              ( "('a, Format.formatter, unit," ^ return_type ^ ") format4",
@@ -1268,10 +1068,41 @@ let variadic_function_declaration_to_jingoo types declarations config
        (String.concat " @-> " parameter_type_values)
        return_type_value)
 
-let rec function_declaration_to_jingoo (types : Type.map) declarations config
-    (f : Declaration.function_declaration) =
+let enum_declaration_to_jingoo (types : Models.Type.map) _declarations config
+    (t : Models.Declaration.enum_declaration) =
+  ignore (types, config);
+  Tobj
+    [
+      ("MODEL_TYPE", Tstr "Enum");
+      ("id", Tint t.type_id);
+      ("tag", box_string t.tag);
+    ]
+
+let struct_decl_to_jingoo (types : Models.Type.map) _declarations
+    (config : Config.t) (s : Models.Declaration.struct_declaration) =
+  ignore (types, config);
+  Tobj
+    [
+      ("MODEL_TYPE", Tstr "Struct");
+      ("tag", Tstr s.tag);
+      ("type_id", Tint s.type_id);
+    ]
+
+let union_decl_to_jingoo types _declarations config
+    (t : Models.Declaration.union_declaration) =
+  ignore (types, config);
+  Tobj
+    [
+      ("MODEL_TYPE", Tstr "Union");
+      ("tag", Tstr t.tag);
+      ("type_id", Tint t.type_id);
+    ]
+
+let function_declaration_to_jingoo (types : Models.Type.map) declarations config
+    (f : Models.Declaration.function_declaration) =
+  let open Models in
   let ft =
-    match Type.Map.find f.type_id types with
+    match Type_map.find f.type_id types with
     | Function_type ft -> ft
     | err -> Format.kasprintf failwith "Invalid function type %a" Type.pp err
   in
@@ -1292,39 +1123,10 @@ let rec function_declaration_to_jingoo (types : Type.map) declarations config
         (archetype, index, start)
   | _ -> standard_function_declaration_to_jingoo types declarations config f ft
 
-and enum_declaration_to_jingoo (types : Type.map) _declarations config
-    (t : Declaration.enum_declaration) =
-  ignore (types, config);
-  Tobj
-    [
-      ("MODEL_TYPE", Tstr "Enum");
-      ("id", Tint t.type_id);
-      ("tag", box_string t.tag);
-    ]
-
-and struct_decl_to_jingoo (types : Type.map) _declarations (config : Config.t)
-    (s : Declaration.struct_declaration) =
-  ignore (types, config);
-  Tobj
-    [
-      ("MODEL_TYPE", Tstr "Struct");
-      ("tag", Tstr s.tag);
-      ("type_id", Tint s.type_id);
-    ]
-
-and union_decl_to_jingoo types _declarations config
-    (t : Declaration.union_declaration) =
-  ignore (types, config);
-  Tobj
-    [
-      ("MODEL_TYPE", Tstr "Union");
-      ("tag", Tstr t.tag);
-      ("type_id", Tint t.type_id);
-    ]
-
-and variable_decl_to_jingoo types _declarations config
-    (t : Declaration.variable_declaration) =
-  let typ = Type.Map.find t.type_id types in
+let variable_decl_to_jingoo types _declarations config
+    (t : Models.Declaration.variable_declaration) =
+  let open Names in
+  let typ = Models.Type_map.find t.type_id types in
   Tobj
     [
       ("MODEL_TYPE", Tstr "Variable");
@@ -1335,12 +1137,12 @@ and variable_decl_to_jingoo types _declarations config
         Tstr (qualified_type_value_string config types t.qualifiers typ) );
     ]
 
-and declarations_to_jingoo types declarations config =
-  let open Declaration in
+let declarations_to_jingoo types declarations config =
+  let open Models.Declaration in
   ignore config;
   Tobj
     (List.rev
-       (Declaration.Map.fold
+       (Map.fold
           (fun key decl acc ->
             if not (skip_declaration decl config) then
               begin match decl with
@@ -1371,28 +1173,28 @@ and declarations_to_jingoo types declarations config =
             else acc)
           declarations []))
 
-let array_type_to_jingoo types declarations config (t : Type.array_type) =
-  ignore (declarations, config);
+let array_type_to_jingoo types _declarations config (t : Models.Type.array_type)
+    =
+  let open Models in
+  let open Names in
   let name = "array_" ^ string_of_int t.id in
   Tobj
     [
       ("MODEL_TYPE", Tstr "Array");
-      ( "type",
-        Tstr (qualified_type_string types Type.Type_qualifiers.none (Array t))
-      );
+      ("type", Tstr (qualified_type_string types Type_qualifiers.none (Array t)));
       ("module", Tstr (c_to_ocaml_module name));
       ("size", Option.fold ~none:Tnull ~some:box_int t.size);
       ("type_id", Tint t.type_id);
       ( "type_value",
         Tstr
-          (qualified_type_value_string config types Type.Type_qualifiers.none
+          (qualified_type_value_string config types Type_qualifiers.none
              (Array t)) );
     ]
 
-let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
-    config (e : Type.enum_type) =
-  ignore declarations;
-  let open Type in
+let enum_type_to_jingoo ?(typedef : Models.Type.typedef option) types
+    declarations config (e : Models.Type.enum_type) =
+  let open Models in
+  let open Names in
   let name, c_name, id =
     match (typedef, e.tag) with
     | None, None ->
@@ -1402,7 +1204,7 @@ let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
         let name = "enum_" ^ tag in
         (c_to_ocaml name, tag, e.id)
     | Some { name; id; _ }, _ -> (c_to_ocaml name, name, id)
-  and underlying_type = Type.Map.find e.underlying_type_id types
+  and underlying_type = Type_map.find e.underlying_type_id types
   and skip =
     match typedef with
     | Some t -> skip_type (Typedef t) config
@@ -1423,24 +1225,23 @@ let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
       ("tag", Option.fold ~none:Tnull ~some:box_string e.tag);
       ( "type",
         Tstr
-          (qualified_type_string types Type.Type_qualifiers.none
+          (qualified_type_string types Type_qualifiers.none
              (Option.fold ~none:(Type.Enum e)
                 ~some:(fun t -> Typedef t)
                 typedef)) );
       ("module", Tstr (c_to_ocaml_module name));
       ( "type_value",
         Tstr
-          (qualified_type_value_string config types Type.Type_qualifiers.none
+          (qualified_type_value_string config types Type_qualifiers.none
              (Option.fold ~none:(Type.Enum e)
                 ~some:(fun t -> Typedef t)
                 typedef)) );
       ( "underlying_type",
-        Tstr
-          (qualified_type_string types Type.Type_qualifiers.none underlying_type)
+        Tstr (qualified_type_string types Type_qualifiers.none underlying_type)
       );
       ( "underlying_type_value",
         Tstr
-          (qualified_type_value_string config types Type.Type_qualifiers.none
+          (qualified_type_value_string config types Type_qualifiers.none
              underlying_type) );
       ( "underlying_type_module",
         Tstr (identifier_ocaml_underlying_type_module underlying_type) );
@@ -1456,7 +1257,7 @@ let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
                    ( "docs",
                      Option.fold ~none:Tnull
                        ~some:(fun s ->
-                         box_string (odoc_docs types declarations s))
+                         box_string (Documentation.to_odoc types declarations s))
                        v.docs );
                  ])
              e.enumeration) );
@@ -1476,7 +1277,8 @@ let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
              e.attributes) );
       ( "docs",
         Option.fold ~none:Tnull
-          ~some:(fun s -> box_string (odoc_docs types declarations s))
+          ~some:(fun s ->
+            box_string (Documentation.to_odoc types declarations s))
           (if Option.is_some typedef then (Option.get typedef).docs else e.docs)
       );
       ("text", Tstr e.text);
@@ -1485,10 +1287,12 @@ let enum_type_to_jingoo ?(typedef : Type.typedef option) types declarations
     ]
 
 let function_pointer_type_to_jingoo types _declarations config
-    (t : Type.pointer_type) =
-  let open Type in
+    (t : Models.Type.pointer_type) =
+  let open Models in
+  let open Models.Type in
+  let open Names in
   let module_name = Format.sprintf "Function_pointer_%d" t.id in
-  let fn_type = Type.Map.find t.type_id types in
+  let fn_type = Type_map.find t.type_id types in
   let parameters, agg_id =
     match fn_type with
     | Function_type { parameters; _ } ->
@@ -1523,8 +1327,8 @@ let function_pointer_type_to_jingoo types _declarations config
       ("agg_id", Option.fold ~none:Tnull ~some:box_int agg_id);
     ]
 
-let function_type_to_jingoo types _declarations config (t : Type.function_type)
-    =
+let function_type_to_jingoo types _declarations config
+    (t : Models.Type.function_type) =
   let skip = skip_type (Function_type t) config in
   Tobj
     [
@@ -1534,18 +1338,116 @@ let function_type_to_jingoo types _declarations config (t : Type.function_type)
       ("filename", Tstr t.filename);
       ( "type",
         Tstr
-          (qualified_type_string types Type.Type_qualifiers.none
+          (qualified_type_string types Models.Type_qualifiers.none
              (Function_type t)) );
       ( "type_value",
         Tstr
-          (qualified_type_value_string config types Type.Type_qualifiers.none
+          (qualified_type_value_string config types Models.Type_qualifiers.none
              (Function_type t)) );
       ("skip", Tbool skip);
       ("agg_id", Option.fold ~none:Tnull ~some:box_int t.agg_id);
     ]
 
+let struct_type_to_jingoo ?(typedef : Models.Type.typedef option) types
+    declarations config (t : Models.Type.aggregate_type) =
+  let open Names in
+  let name, id =
+    match (typedef, t.tag) with
+    | None, None -> ("__bindomando_struct_" ^ string_of_int t.id, t.id)
+    | None, Some tag -> ("struct_" ^ tag, t.id)
+    | Some typedef, _ -> (typedef.name, typedef.id)
+  and skip =
+    match typedef with
+    | Some t -> skip_type (Typedef t) config
+    | None -> skip_type (Struct t) config
+  in
+
+  Tobj
+    [
+      ("MODEL_TYPE", Tstr "Struct");
+      ("id", Tint id);
+      ("tag", Option.fold ~none:Tnull ~some:box_string t.tag);
+      ("skip", Tbool skip);
+      ("name", Tstr name);
+      ( "typedef",
+        Option.fold ~none:Tnull
+          ~some:(fun (t : Models.Type.typedef) -> Tint t.id)
+          typedef );
+      ( "type",
+        Tstr
+          (qualified_type_string types Models.Type_qualifiers.none
+             (if Option.is_some typedef then Typedef (Option.get typedef)
+              else Struct t)) );
+      ( "type_value",
+        Tstr
+          (qualified_type_value_string config types Models.Type_qualifiers.none
+             (if Option.is_some typedef then Typedef (Option.get typedef)
+              else Struct t)) );
+      ("module", Tstr (c_to_ocaml_module name));
+      ("text", Tstr t.text);
+      ( "fields",
+        Option.fold ~none:(Tlist [])
+          ~some:(fun fields ->
+            box_list
+              (List.map (field_to_jingoo t types declarations config) fields))
+          t.fields );
+      ( "docs",
+        Option.fold ~none:Tnull
+          ~some:(fun s ->
+            box_string (Documentation.to_odoc types declarations s))
+          t.docs );
+      ("is_typedef", Tbool (Option.is_some typedef));
+    ]
+
+let union_type_to_jingoo ?(typedef : Models.Type.typedef option) types
+    declarations config (t : Models.Type.aggregate_type) =
+  let open Names in
+  let name =
+    match (typedef, t.tag) with
+    | None, None -> "__bindomando_union_" ^ string_of_int t.id
+    | None, Some tag -> "union_" ^ tag
+    | Some typedef, _ -> typedef.name
+  and skip =
+    match typedef with
+    | Some t -> skip_type (Typedef t) config
+    | None -> skip_type (Union t) config
+  in
+  Tobj
+    [
+      ("MODEL_TYPE", Tstr "Union");
+      ("id", Tint t.id);
+      ("tag", Option.fold ~none:Tnull ~some:box_string t.tag);
+      ("skip", Tbool skip);
+      ("name", Tstr name);
+      ( "typedef",
+        Option.fold ~none:Tnull
+          ~some:(fun (t : Models.Type.typedef) -> Tint t.id)
+          typedef );
+      ( "type",
+        Tstr (qualified_type_string types Models.Type_qualifiers.none (Union t))
+      );
+      ( "type_value",
+        Tstr
+          (qualified_type_value_string config types Models.Type_qualifiers.none
+             (Union t)) );
+      ("module", Tstr (c_to_ocaml_module name));
+      ("text", Tstr t.text);
+      ( "fields",
+        Option.fold ~none:(Tlist [])
+          ~some:(fun fields ->
+            box_list
+              (List.map (field_to_jingoo t types declarations config) fields))
+          t.fields );
+      ( "docs",
+        Option.fold ~none:Tnull
+          ~some:(fun s ->
+            box_string (Documentation.to_odoc types declarations s))
+          t.docs );
+      ("is_typedef", Tbool (Option.is_some typedef));
+    ]
+
 let type_identifier_to_jingoo types declarations config
-    (t : Type.type_identifier) =
+    (t : Models.Type.type_identifier) =
   ignore (types, declarations);
   Tobj
     [
@@ -1555,11 +1457,11 @@ let type_identifier_to_jingoo types declarations config
       ("name", Tstr (identifier_ocaml_type t.name));
       ( "type",
         box_string
-          (qualified_type_string types Type.Type_qualifiers.none
+          (qualified_type_string types Models.Type_qualifiers.none
              (Type_identifier t)) );
       ( "type_value",
         box_string
-          (qualified_type_value_string config types Type.Type_qualifiers.none
+          (qualified_type_value_string config types Models.Type_qualifiers.none
              (Type_identifier t)) );
       ( "skip",
         Tbool (type_is_base_type t.name || skip_type (Type_identifier t) config)
@@ -1568,8 +1470,10 @@ let type_identifier_to_jingoo types declarations config
     ]
 
 let rec get_typedef_final_type_id types t =
+  let open Models in
+  let open Models.Type in
   match t with
-  | Type.Array { id; _ }
+  | Array { id; _ }
   | Enum { id; _ }
   | Function_block { id; _ }
   | Function_pointer { id; _ }
@@ -1580,13 +1484,15 @@ let rec get_typedef_final_type_id types t =
   | Union { id; _ } ->
       id
   | Typedef { type_id; _ } ->
-      get_typedef_final_type_id types (Type.Map.find type_id types)
+      get_typedef_final_type_id types (Type_map.find type_id types)
 
-let rec typedef_type_to_jingoo (types : Type.map)
-    (declarations : Declaration.map) (config : Config.t) (t : Type.typedef) =
-  ignore declarations;
+let typedef_type_to_jingoo (types : Models.Type.map)
+    (declarations : Models.Declaration.map) (config : Config.t)
+    (t : Models.Type.typedef) =
+  let open Models in
+  let open Names in
   Logs.debug (fun m -> m "%s: %a" __FUNCTION__ Type.pp_typedef t);
-  match Type.Map.find t.type_id types with
+  match Type_map.find t.type_id types with
   | Array { id; _ } as target ->
       Tobj
         [
@@ -1601,7 +1507,8 @@ let rec typedef_type_to_jingoo (types : Type.map)
           ("docs", Option.fold ~none:Tnull ~some:box_string t.docs);
           ( "docs",
             Option.fold ~none:Tnull
-              ~some:(fun s -> box_string (odoc_docs types declarations s))
+              ~some:(fun s ->
+                box_string (Documentation.to_odoc types declarations s))
               t.docs );
           ("is_typedef", Tbool true);
         ]
@@ -1627,7 +1534,8 @@ let rec typedef_type_to_jingoo (types : Type.map)
           ("type_id", Tint t.type_id);
           ( "docs",
             Option.fold ~none:Tnull
-              ~some:(fun s -> box_string (odoc_docs types declarations s))
+              ~some:(fun s ->
+                box_string (Documentation.to_odoc types declarations s))
               t.docs );
           ("final_type_id", Tint (get_typedef_final_type_id types (Typedef t)));
           ("is_typedef", Tbool true);
@@ -1652,7 +1560,8 @@ let rec typedef_type_to_jingoo (types : Type.map)
             ("type_id", Tint t.type_id);
             ( "docs",
               Option.fold ~none:Tnull
-                ~some:(fun s -> box_string (odoc_docs types declarations s))
+                ~some:(fun s ->
+                  box_string (Documentation.to_odoc types declarations s))
                 t.docs );
             ("final_type_id", Tint (get_typedef_final_type_id types (Typedef t)));
             ("is_typedef", Tbool true);
@@ -1677,7 +1586,8 @@ let rec typedef_type_to_jingoo (types : Type.map)
           ("type_id", Tint t.type_id);
           ( "docs",
             Option.fold ~none:Tnull
-              ~some:(fun s -> box_string (odoc_docs types declarations s))
+              ~some:(fun s ->
+                box_string (Documentation.to_odoc types declarations s))
               t.docs );
           ("is_typedef", Tbool true);
         ]
@@ -1717,12 +1627,13 @@ let rec typedef_type_to_jingoo (types : Type.map)
                  parameters) );
           ( "docs",
             Option.fold ~none:Tnull
-              ~some:(fun s -> box_string (odoc_docs types declarations s))
+              ~some:(fun s ->
+                box_string (Documentation.to_odoc types declarations s))
               t.docs );
           ("is_typedef", Tbool true);
         ]
   | Function_pointer { type_id; _ } ->
-      let fn_type = Type.Map.find type_id types in
+      let fn_type = Type_map.find type_id types in
       let parameters =
         match fn_type with
         | Function_type { parameters; _ } -> parameters
@@ -1763,13 +1674,14 @@ let rec typedef_type_to_jingoo (types : Type.map)
                  parameters) );
           ( "docs",
             Option.fold ~none:Tnull
-              ~some:(fun s -> box_string (odoc_docs types declarations s))
+              ~some:(fun s ->
+                box_string (Documentation.to_odoc types declarations s))
               t.docs );
           ("is_typedef", Tbool true);
         ]
   | Pointer { type_id; _ } as target ->
       let type_id =
-        match Type.Map.find type_id types with
+        match Type_map.find type_id types with
         | Array { type_id; _ } ->
             begin match typedef_for_type type_id types with
             | Some { id; _ } -> id
@@ -1803,7 +1715,8 @@ let rec typedef_type_to_jingoo (types : Type.map)
               (qualified_type_value_string config types t.qualifiers target) );
           ( "docs",
             Option.fold ~none:Tnull
-              ~some:(fun s -> box_string (odoc_docs types declarations s))
+              ~some:(fun s ->
+                box_string (Documentation.to_odoc types declarations s))
               t.docs );
           ("is_typedef", Tbool true);
         ]
@@ -1812,107 +1725,11 @@ let rec typedef_type_to_jingoo (types : Type.map)
   | Union target ->
       union_type_to_jingoo ~typedef:t types declarations config target
 
-and struct_type_to_jingoo ?(typedef : Type.typedef option) types declarations
-    config (t : Type.aggregate_type) =
-  ignore (types, declarations, config);
-  let name, id =
-    match (typedef, t.tag) with
-    | None, None -> ("__bindomando_struct_" ^ string_of_int t.id, t.id)
-    | None, Some tag -> ("struct_" ^ tag, t.id)
-    | Some typedef, _ -> (typedef.name, typedef.id)
-  and skip =
-    match typedef with
-    | Some t -> skip_type (Typedef t) config
-    | None -> skip_type (Struct t) config
-  in
-
-  Tobj
-    [
-      ("MODEL_TYPE", Tstr "Struct");
-      ("id", Tint id);
-      ("tag", Option.fold ~none:Tnull ~some:box_string t.tag);
-      ("skip", Tbool skip);
-      ("name", Tstr name);
-      ( "typedef",
-        Option.fold ~none:Tnull
-          ~some:(fun (t : Type.typedef) -> Tint t.id)
-          typedef );
-      ( "type",
-        Tstr
-          (qualified_type_string types Type.Type_qualifiers.none
-             (if Option.is_some typedef then Typedef (Option.get typedef)
-              else Struct t)) );
-      ( "type_value",
-        Tstr
-          (qualified_type_value_string config types Type.Type_qualifiers.none
-             (if Option.is_some typedef then Typedef (Option.get typedef)
-              else Struct t)) );
-      ("module", Tstr (c_to_ocaml_module name));
-      ("text", Tstr t.text);
-      ( "fields",
-        Option.fold ~none:(Tlist [])
-          ~some:(fun fields ->
-            box_list
-              (List.map (field_to_jingoo t types declarations config) fields))
-          t.fields );
-      ( "docs",
-        Option.fold ~none:Tnull
-          ~some:(fun s -> box_string (odoc_docs types declarations s))
-          t.docs );
-      ("is_typedef", Tbool (Option.is_some typedef));
-    ]
-
-and union_type_to_jingoo ?(typedef : Type.typedef option) types declarations
-    config (t : Type.aggregate_type) =
-  ignore (types, declarations, config);
-  let name =
-    match (typedef, t.tag) with
-    | None, None -> "__bindomando_union_" ^ string_of_int t.id
-    | None, Some tag -> "union_" ^ tag
-    | Some typedef, _ -> typedef.name
-  and skip =
-    match typedef with
-    | Some t -> skip_type (Typedef t) config
-    | None -> skip_type (Union t) config
-  in
-  Tobj
-    [
-      ("MODEL_TYPE", Tstr "Union");
-      ("id", Tint t.id);
-      ("tag", Option.fold ~none:Tnull ~some:box_string t.tag);
-      ("skip", Tbool skip);
-      ("name", Tstr name);
-      ( "typedef",
-        Option.fold ~none:Tnull
-          ~some:(fun (t : Type.typedef) -> Tint t.id)
-          typedef );
-      ( "type",
-        Tstr (qualified_type_string types Type.Type_qualifiers.none (Union t))
-      );
-      ( "type_value",
-        Tstr
-          (qualified_type_value_string config types Type.Type_qualifiers.none
-             (Union t)) );
-      ("module", Tstr (c_to_ocaml_module name));
-      ("text", Tstr t.text);
-      ( "fields",
-        Option.fold ~none:(Tlist [])
-          ~some:(fun fields ->
-            box_list
-              (List.map (field_to_jingoo t types declarations config) fields))
-          t.fields );
-      ( "docs",
-        Option.fold ~none:Tnull
-          ~some:(fun s -> box_string (odoc_docs types declarations s))
-          t.docs );
-      ("is_typedef", Tbool (Option.is_some typedef));
-    ]
-
-and types_to_jingoo types declarations config =
-  ignore (config, declarations);
+let types_to_jingoo types declarations config =
+  let open Models in
   let open Type in
   let untagged_type_ids =
-    Type.Map.fold
+    Type_map.fold
       (fun key value acc ->
         match (match_header_types config key value, value) with
         | true, Enum { tag = None; id; _ }
@@ -1924,7 +1741,7 @@ and types_to_jingoo types declarations config =
       types []
   in
   let untagged_with_typedef =
-    Type.Map.fold
+    Type_map.fold
       (fun _key value acc ->
         match value with
         | Typedef { type_id; _ } when List.mem type_id untagged_type_ids ->
@@ -1933,7 +1750,7 @@ and types_to_jingoo types declarations config =
       types []
   in
   let function_type_with_pointer =
-    Type.Map.fold
+    Type_map.fold
       (fun key value acc ->
         match (match_header_types config key value, value) with
         | true, Function_pointer { type_id; _ } -> type_id :: acc
@@ -2015,7 +1832,7 @@ let make_environment types declarations config =
     [
       ( "declarations",
         declarations_to_jingoo types
-          (Declaration.Map.filter
+          (Models.Declaration.Map.filter
              (match_header_declarations config)
              declarations)
           config );

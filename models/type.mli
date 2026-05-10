@@ -1,18 +1,3 @@
-module Type_qualifiers : sig
-  type t = {
-    volatile : bool;
-    const : bool;
-    restrict : bool;
-    atomic : bool;
-    nonnull : bool;
-    nullable : bool;
-    noreturn : bool;
-  }
-  [@@deriving show]
-
-  val none : t
-end
-
 type aggregate_field = {
   name : string;
   qualifier : Type_qualifiers.t;
@@ -131,6 +116,7 @@ module Map : Map.S with type key = int
 
 type map = t Map.t
 
-val type_id : t -> int
+val id : t -> int
+val filename : t -> string
 val type_for_name : string -> map -> t
 val map_to_depsorted_list : map -> (int * t) list

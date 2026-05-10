@@ -17,7 +17,7 @@ type typedef_declaration = {
 type enum_declaration = {
   tag : string;
   type_id : int;
-  qualifiers : Type.Type_qualifiers.t;
+  qualifiers : Type_qualifiers.t;
   attributes : Attribute.t list;
   filename : string;
 }
@@ -26,7 +26,7 @@ type enum_declaration = {
 type struct_declaration = {
   tag : string;
   type_id : int;
-  qualifiers : Type.Type_qualifiers.t;
+  qualifiers : Type_qualifiers.t;
   attributes : Attribute.t list;
   filename : string;
 }
@@ -35,7 +35,7 @@ type struct_declaration = {
 type union_declaration = {
   tag : string;
   type_id : int;
-  qualifiers : Type.Type_qualifiers.t;
+  qualifiers : Type_qualifiers.t;
   attributes : Attribute.t list;
   filename : string;
 }
@@ -44,7 +44,7 @@ type union_declaration = {
 type variable_declaration = {
   name : string;
   type_id : int;
-  qualifiers : Type.Type_qualifiers.t;
+  qualifiers : Type_qualifiers.t;
   filename : string;
 }
 [@@deriving show]

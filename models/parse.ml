@@ -23,26 +23,8 @@ let rec is_pointer = function
   | Function_pointer _ -> true
   | Typedef { type_id; _ } ->
       is_pointer
-        (Option.get (perform (Get_type (fun t -> Type.type_id t = type_id))))
+        (Option.get (perform (Get_type (fun t -> Type.id t = type_id))))
   | _ -> false
-
-let parse_type_qualifiers node =
-  Seq.fold_left
-    (fun (qualifiers : Type.Type_qualifiers.t) node ->
-      match Node.text node with
-      | "volatile" -> { qualifiers with volatile = true }
-      | "const" -> { qualifiers with const = true }
-      | "restrict" -> { qualifiers with restrict = true }
-      | "atomic" | "_Atomic" -> { qualifiers with atomic = true }
-      | "_Nonnull" -> { qualifiers with nonnull = true }
-      | "_Nullable" -> { qualifiers with nullable = true }
-      | "_Noreturn" -> { qualifiers with noreturn = true }
-      | "__extension__" as qualifier ->
-          Logs.debug (fun m -> m "Ignoring qualifier %s" qualifier);
-          qualifiers
-      | s -> failwith ("Unexpected type qualifier " ^ s))
-    Type.Type_qualifiers.none
-    (Node.named_children_by_type node "type_qualifier")
 
 let get_id : Type.t -> int = function
   | Array { id; _ }
@@ -61,7 +43,7 @@ let rec decay_array_to_pointer (arr : Type.array_type) type_qualifiers =
   let pointee =
     match perform (Get_type (fun t -> get_id t = arr.type_id)) with
     | Some (Type.Array pointee) ->
-        decay_array_to_pointer pointee Type.Type_qualifiers.none
+        decay_array_to_pointer pointee Type_qualifiers.none
     | Some p -> p
     | None -> failwith "Internal type error"
   in
@@ -272,13 +254,13 @@ let parse_docs node =
 
 let rec parse_typedef node =
   let type_node = Option.get (Node.child_by_field_name node "type")
-  and qualifiers = parse_type_qualifiers node
+  and qualifiers = Type_qualifiers.parse node
   and attributes = Attribute.parse node
   and declarators = Node.named_children_by_field_name node "declarator"
   and docs = parse_docs node in
   Logs.debug (fun m ->
       m "Parsing typedef %s qualifiers: %a attributes: %a declarators: %a"
-        (Node.text type_node) Type.Type_qualifiers.pp qualifiers
+        (Node.text type_node) Type_qualifiers.pp qualifiers
         Format.(pp_print_list ~pp_sep:(fun f () -> fprintf f ", ") Attribute.pp)
         attributes
         Format.(
@@ -322,7 +304,7 @@ and parse_declaration node =
       m "%s: text=%s string=%s" __FUNCTION__ (Node.text node) (Node.string node));
   let type_model =
     parse_type (Option.get (Node.child_by_field_name node "type"))
-  and qualifiers = parse_type_qualifiers node
+  and qualifiers = Type_qualifiers.parse node
   and attributes = Attribute.parse node
   and declarators = Node.named_children_by_field_name node "declarator"
   and docs = parse_docs node in
@@ -529,7 +511,7 @@ and parse_field_declaration ?agg_id fields node =
       m "%s: %s %s" __FUNCTION__ (Node.string node) (Node.text node));
   let type_model =
     parse_type ?agg_id (Option.get (Node.child_by_field_name node "type"))
-  and type_qualifiers = parse_type_qualifiers node
+  and type_qualifiers = Type_qualifiers.parse node
   and bitfield =
     Seq.fold_left
       (fun acc node ->
@@ -572,26 +554,26 @@ and parse_type ?agg_id node =
         (Node.string node)
 
 and parse_declarator ?agg_id ?(attributes = []) type_model type_qualifiers node
-    : string option * Type.t * Type.Type_qualifiers.t =
+    : string option * Type.t * Type_qualifiers.t =
   match Node.typ node with
   | "type_identifier" | "identifier" | "field_identifier" | "primitive_type" ->
       (Some (Node.text node), type_model, type_qualifiers)
   | "pointer_declarator" ->
       Logs.debug (fun m ->
           m "Processing pointer, type_model is %a type_qualifiers %a" Type.pp
-            type_model Type.Type_qualifiers.pp type_qualifiers);
+            type_model Type_qualifiers.pp type_qualifiers);
       let pointer_model = get_pointer ?agg_id type_model type_qualifiers in
       let decl_node = Option.get (Node.child_by_field_name node "declarator") in
-      let decl_qualifiers = parse_type_qualifiers node in
+      let decl_qualifiers = Type_qualifiers.parse node in
       parse_declarator ?agg_id pointer_model decl_qualifiers decl_node
   | "abstract_pointer_declarator" ->
       let pointer_model = get_pointer ?agg_id type_model type_qualifiers in
       let decl_node = Node.child_by_field_name node "declarator" in
       begin match decl_node with
       | Some decl_node ->
-          let decl_qualifiers = parse_type_qualifiers decl_node in
+          let decl_qualifiers = Type_qualifiers.parse decl_node in
           parse_declarator ?agg_id pointer_model decl_qualifiers decl_node
-      | None -> (None, pointer_model, Type.Type_qualifiers.none)
+      | None -> (None, pointer_model, Type_qualifiers.none)
       end
   | "parenthesized_declarator" | "abstract_parenthesized_declarator" ->
       parse_declarator ?agg_id type_model type_qualifiers
@@ -644,19 +626,19 @@ and parse_declarator ?agg_id ?(attributes = []) type_model type_qualifiers node
       in
       parse_declarator ?agg_id
         (get_function_type ?agg_id return parameters attributes)
-        Type.Type_qualifiers.none
+        Type_qualifiers.none
         (Option.get (Node.child_by_field_name node "declarator"))
   | "block_declarator" ->
-      let qualifiers = parse_type_qualifiers node
+      let qualifiers = Type_qualifiers.parse node
       and block_type = get_block_type type_model type_qualifiers in
       begin match Node.child_by_field_name node "declarator" with
       | Some decl_node ->
-          let decl_qualifiers = parse_type_qualifiers decl_node in
+          let decl_qualifiers = Type_qualifiers.parse decl_node in
           parse_declarator ?agg_id block_type decl_qualifiers decl_node
       | None -> (None, block_type, qualifiers)
       end
   | "abstract_block_declarator" ->
-      let qualifiers = parse_type_qualifiers node
+      let qualifiers = Type_qualifiers.parse node
       and block_type = get_block_type type_model type_qualifiers in
       (None, block_type, qualifiers)
   | "array_declarator" ->
@@ -680,7 +662,7 @@ and make_function_parameter i node attributes =
         (Node.typ node));
   let applicable_attributes =
     List.filter (Attribute.applies_to_parameter i) attributes
-  and type_qualifiers = parse_type_qualifiers node
+  and type_qualifiers = Type_qualifiers.parse node
   and type_model =
     match Node.child_by_field_name node "type" with
     | Some n -> parse_type n
@@ -765,7 +747,7 @@ let declare_enum (enum : Type.enum_type) =
             {
               tag = Option.get enum.tag;
               type_id = enum.id;
-              qualifiers = Type.Type_qualifiers.none;
+              qualifiers = Type_qualifiers.none;
               attributes = [];
               filename = perform Get_filename;
             }))
@@ -778,7 +760,7 @@ let declare_struct (agg : Type.aggregate_type) =
             {
               tag = Option.get agg.tag;
               type_id = agg.id;
-              qualifiers = Type.Type_qualifiers.none;
+              qualifiers = Type_qualifiers.none;
               attributes = [];
               filename = perform Get_filename;
             }))
@@ -791,7 +773,7 @@ let declare_union (agg : Type.aggregate_type) =
             {
               tag = Option.get agg.tag;
               type_id = agg.id;
-              qualifiers = Type.Type_qualifiers.none;
+              qualifiers = Type_qualifiers.none;
               attributes = [];
               filename = perform Get_filename;
             }))
